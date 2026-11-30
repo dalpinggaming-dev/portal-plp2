@@ -1,0 +1,16 @@
+<?php
+
+return [
+    // Token rahasia yang sama harus diisi di Google Apps Script (FORM_TOKEN).
+    'form_token' => env('PLP_FORM_TOKEN'),
+
+    // Alamat portal publik (GitHub Pages).
+    'portal_url' => env('PLP_PORTAL_URL', 'https://dalpinggaming-dev.github.io/portal-plp2/'),
+
+    // Batas ukuran unggah berkas (kilobyte) dan ekstensi yang diizinkan.
+    'max_upload_kb' => (int) env('PLP_MAX_UPLOAD_KB', 5120),
+    'mimes' => 'pdf,doc,docx,jpg,jpeg,png',
+
+    // Kirim email kata sandi awal saat akun diaktifkan (butuh konfigurasi MAIL_* di .env).
+    'kirim_email_akun' => (bool) env('PLP_KIRIM_EMAIL_AKUN', false),
+];

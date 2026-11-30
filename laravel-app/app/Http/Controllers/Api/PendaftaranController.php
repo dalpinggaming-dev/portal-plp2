@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Services\PendaftaranService;
+use Illuminate\Http\Request;
+
+class PendaftaranController extends Controller
+{
+    public function store(Request $request, PendaftaranService $layanan)
+    {
+        $token = (string) config('plp.form_token');
+        if ($token === '' || ! hash_equals($token, (string) $request->header('X-Form-Token'))) {
+            return response()->json(['ok' => false, 'pesan' => 'Token tidak valid.'], 401);
+        }
+
+        $data = $layanan->normalisasi((array) $request->input('jawaban', []));
+        [$peserta, $ket] = $layanan->simpan($data, 'google_form');
+
+        if (! $peserta) {
+            return response()->json(['ok' => false, 'pesan' => $ket], 422);
+        }
+
+        return response()->json(['ok' => true, 'status' => $ket, 'id' => $peserta->id]);
+    }
+}

@@ -1,0 +1,65 @@
+<?php
+
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\Api\PendaftaranController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Peserta;
+use Illuminate\Support\Facades\Route;
+
+Route::get('/', fn () => redirect()->route('login'));
+
+// Sinkronisasi otomatis dari Google Form (Apps Script), dilindungi token.
+Route::post('/api/pendaftaran', [PendaftaranController::class, 'store'])
+    ->middleware('throttle:60,1')->name('api.pendaftaran');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [LoginController::class, 'show'])->name('login');
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:10,1');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
+    Route::get('/ganti-sandi', [PasswordController::class, 'edit'])->name('password.edit');
+    Route::put('/ganti-sandi', [PasswordController::class, 'update'])->name('password.update');
+
+    // ===== Peserta =====
+    Route::prefix('peserta')->name('peserta.')->middleware(['role:peserta', 'password.changed'])->group(function () {
+        Route::get('/', [Peserta\DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/profil', [Peserta\DashboardController::class, 'profil'])->name('profil');
+        Route::put('/profil', [Peserta\DashboardController::class, 'updateProfil'])->name('profil.update');
+        Route::get('/berkas', [Peserta\BerkasController::class, 'index'])->name('berkas');
+        Route::post('/berkas', [Peserta\BerkasController::class, 'store'])->name('berkas.store');
+        Route::get('/berkas/{berkas}/unduh', [Peserta\BerkasController::class, 'download'])->name('berkas.unduh');
+        Route::delete('/berkas/{berkas}', [Peserta\BerkasController::class, 'destroy'])->name('berkas.hapus');
+        Route::get('/sertifikat', [Peserta\DashboardController::class, 'sertifikat'])->name('sertifikat');
+        Route::get('/sertifikat/unduh', [Peserta\DashboardController::class, 'unduhSertifikat'])->name('sertifikat.unduh');
+    });
+
+    // ===== Admin =====
+    Route::prefix('admin')->name('admin.')->middleware(['role:admin', 'password.changed'])->group(function () {
+        Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('/peserta', [Admin\PesertaController::class, 'index'])->name('peserta.index');
+        Route::post('/peserta/impor', [Admin\PesertaController::class, 'impor'])->name('peserta.impor');
+        Route::get('/peserta/{peserta}', [Admin\PesertaController::class, 'show'])->name('peserta.show');
+        Route::post('/peserta/{peserta}/verifikasi', [Admin\PesertaController::class, 'verifikasi'])->name('peserta.verifikasi');
+        Route::post('/peserta/{peserta}/tolak', [Admin\PesertaController::class, 'tolak'])->name('peserta.tolak');
+        Route::post('/peserta/{peserta}/reset-sandi', [Admin\PesertaController::class, 'resetSandi'])->name('peserta.reset');
+        Route::put('/peserta/{peserta}/penempatan', [Admin\PesertaController::class, 'penempatan'])->name('peserta.penempatan');
+        Route::delete('/peserta/{peserta}', [Admin\PesertaController::class, 'destroy'])->name('peserta.destroy');
+
+        Route::post('/peserta/{peserta}/sertifikat', [Admin\SertifikatController::class, 'store'])->name('sertifikat.store');
+        Route::get('/sertifikat/{sertifikat}/unduh', [Admin\SertifikatController::class, 'download'])->name('sertifikat.unduh');
+        Route::delete('/sertifikat/{sertifikat}', [Admin\SertifikatController::class, 'destroy'])->name('sertifikat.destroy');
+
+        Route::get('/berkas', [Admin\BerkasController::class, 'index'])->name('berkas.index');
+        Route::put('/berkas/{berkas}', [Admin\BerkasController::class, 'update'])->name('berkas.update');
+        Route::get('/berkas/{berkas}/unduh', [Admin\BerkasController::class, 'download'])->name('berkas.unduh');
+
+        Route::resource('sekolah', Admin\SekolahMitraController::class)
+            ->only(['index', 'store', 'update', 'destroy'])->parameters(['sekolah' => 'sekolah']);
+        Route::resource('pembimbing', Admin\PembimbingController::class)
+            ->only(['index', 'store', 'update', 'destroy']);
+    });
+});
