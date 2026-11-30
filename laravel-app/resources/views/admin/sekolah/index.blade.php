@@ -7,9 +7,9 @@
     @csrf
     <div class="col-md-4"><input class="form-control" name="nama" placeholder="Nama sekolah" required></div>
     <div class="col-md-2"><input class="form-control" name="wilayah" placeholder="Kabupaten/kota"></div>
-    <div class="col-md-4"><input class="form-control" name="alamat" placeholder="Alamat"></div>
+    <div class="col-md-3"><input class="form-control" name="alamat" placeholder="Alamat"></div>
     <div class="col-md-1"><input class="form-control" type="number" min="0" name="kuota" value="0" aria-label="Kuota" title="Kuota (0 = tanpa batas)"></div>
-    <div class="col-md-1"><button class="btn btn-primary w-100">Tambah</button></div>
+    <div class="col-md-auto"><button class="btn btn-primary w-100 text-nowrap"><i class="bi bi-plus-lg"></i> Tambah</button></div>
   </form>
 </div>
 <div class="card p-3">

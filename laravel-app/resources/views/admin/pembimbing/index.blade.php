@@ -9,8 +9,8 @@
     <div class="col-md-2"><input class="form-control" name="nip" placeholder="NIP/NIDN"></div>
     <div class="col-md-2"><select class="form-select" name="peran" required aria-label="Peran">@foreach(\App\Models\Pembimbing::PERAN as $k => $v)<option value="{{ $k }}">{{ $v }}</option>@endforeach</select></div>
     <div class="col-md-2"><select class="form-select" name="sekolah_mitra_id" aria-label="Sekolah"><option value="">Sekolah (Guru Pamong)</option>@foreach($sekolah as $s)<option value="{{ $s->id }}">{{ $s->nama }}</option>@endforeach</select></div>
-    <div class="col-md-2"><input class="form-control" name="no_hp" placeholder="Nomor HP"></div>
-    <div class="col-md-1"><button class="btn btn-primary w-100">Tambah</button></div>
+    <div class="col-md-1"><input class="form-control" name="no_hp" placeholder="No. HP"></div>
+    <div class="col-md-auto"><button class="btn btn-primary w-100 text-nowrap"><i class="bi bi-plus-lg"></i> Tambah</button></div>
   </form>
 </div>
 <div class="card p-3">
