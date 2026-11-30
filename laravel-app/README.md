@@ -20,7 +20,14 @@ Aplikasi pendamping Portal PLP-II UPT PPL FKIP Universitas Khairun.
 | Terbitkan sertifikat (nomor, tanggal, PDF, URL verifikasi SIM-PLP) | |
 | Kelola sekolah mitra dan pembimbing | |
 
-## Instalasi di Laragon (Windows)
+## Cara cepat: pemasang sekali klik (Windows + Laragon)
+1. Buka Laragon, klik **Start All**.
+2. Unduh `pasang-simplp2.bat`, simpan di `C:\laragon\www`.
+3. Klik **Terminal** di Laragon, ketik `cd C:\laragon\www` lalu `pasang-simplp2.bat`.
+4. Masukkan email admin saat diminta, tunggu sampai muncul **SELESAI**, catat kata sandi admin.
+5. Klik **Reload** di Laragon, buka `http://simplp2.test`.
+
+## Instalasi manual di Laragon (Windows)
 ```bash
 # 1. Buat proyek Laravel baru (Laravel 11 atau 12)
 cd C:\laragon\www
