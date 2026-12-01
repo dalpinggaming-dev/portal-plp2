@@ -13,4 +13,12 @@ return [
 
     // Kirim email kata sandi awal saat akun diaktifkan (butuh konfigurasi MAIL_* di .env).
     'kirim_email_akun' => (bool) env('PLP_KIRIM_EMAIL_AKUN', false),
+
+    // Kecocokan prodi -> jenjang sekolah untuk pembagian lokasi (pola regex => jenjang).
+    'jenjang_prodi' => [
+        '/(pgsd|guru sekolah dasar)/i' => ['SD'],
+        '/(paud)/i' => ['TK'],
+    ],
+    // Prodi lain (dan prodi kosong) ditempatkan di jenjang berikut.
+    'jenjang_default' => ['SMP', 'SMA', 'SMK'],
 ];

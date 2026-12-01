@@ -56,6 +56,11 @@ Route::middleware('auth')->group(function () {
         Route::get('/sertifikat/{sertifikat}/unduh', [Admin\SertifikatController::class, 'download'])->name('sertifikat.unduh');
         Route::delete('/sertifikat/{sertifikat}', [Admin\SertifikatController::class, 'destroy'])->name('sertifikat.destroy');
 
+        Route::get('/pembagian', [Admin\PembagianController::class, 'index'])->name('pembagian.index');
+        Route::post('/pembagian/rancang', [Admin\PembagianController::class, 'rancang'])->name('pembagian.rancang');
+        Route::post('/pembagian/simpan', [Admin\PembagianController::class, 'simpan'])->name('pembagian.simpan');
+        Route::post('/pembagian/batal', [Admin\PembagianController::class, 'batal'])->name('pembagian.batal');
+
         Route::get('/berkas', [Admin\BerkasController::class, 'index'])->name('berkas.index');
         Route::put('/berkas/{berkas}', [Admin\BerkasController::class, 'update'])->name('berkas.update');
         Route::get('/berkas/{berkas}/unduh', [Admin\BerkasController::class, 'download'])->name('berkas.unduh');

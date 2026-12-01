@@ -28,7 +28,7 @@ class PesertaController extends Controller
 
     public function show(Peserta $peserta)
     {
-        $peserta->load(['user', 'sekolahMitra', 'dpl', 'guruPamong', 'berkas', 'sertifikat']);
+        $peserta->load(['user', 'sekolahMitra.dpls', 'guruPamong', 'berkas', 'sertifikat']);
 
         return view('admin.peserta.show', [
             'peserta' => $peserta,
@@ -132,7 +132,6 @@ class PesertaController extends Controller
     {
         $data = $request->validate([
             'sekolah_mitra_id' => ['nullable', 'exists:sekolah_mitras,id'],
-            'dpl_id' => ['nullable', 'exists:pembimbings,id'],
             'guru_pamong_id' => ['nullable', 'exists:pembimbings,id'],
         ]);
 
@@ -143,9 +142,12 @@ class PesertaController extends Controller
             }
         }
 
+        if ((int) ($data['sekolah_mitra_id'] ?? 0) !== (int) $peserta->sekolah_mitra_id && ! $request->filled('guru_pamong_id')) {
+            $data['guru_pamong_id'] = null;
+        }
         $peserta->update($data);
 
-        return back()->with('success', 'Penempatan disimpan.');
+        return back()->with('success', 'Penempatan disimpan. DPL mengikuti sekolah.');
     }
 
     public function impor(Request $request, PendaftaranService $layanan, SpreadsheetReader $pembaca)

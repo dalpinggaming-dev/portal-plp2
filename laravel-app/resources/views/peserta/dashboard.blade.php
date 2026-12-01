@@ -19,7 +19,13 @@
       @if($peserta->sekolahMitra)
         <dl class="row mb-0">
           <dt class="col-sm-4">Sekolah mitra</dt><dd class="col-sm-8">{{ $peserta->sekolahMitra->nama }}<br><span class="text-secondary small">{{ $peserta->sekolahMitra->alamat }} {{ $peserta->sekolahMitra->wilayah }}</span></dd>
-          <dt class="col-sm-4">Dosen Pembimbing Lapangan</dt><dd class="col-sm-8">{{ $peserta->dpl->nama ?? 'Belum ditetapkan' }}@if($peserta->dpl?->no_hp)<br><span class="small text-secondary">HP {{ $peserta->dpl->no_hp }}</span>@endif</dd>
+          <dt class="col-sm-4">Dosen Pembimbing Lapangan</dt><dd class="col-sm-8">
+            @forelse($peserta->sekolahMitra->dpls as $d)
+              <div>{{ $d->nama }}@if($d->no_hp) <span class="small text-secondary">· HP {{ $d->no_hp }}</span>@endif</div>
+            @empty
+              Belum ditetapkan
+            @endforelse
+          </dd>
           <dt class="col-sm-4">Guru Pamong</dt><dd class="col-sm-8">{{ $peserta->guruPamong->nama ?? 'Belum ditetapkan' }}@if($peserta->guruPamong?->no_hp)<br><span class="small text-secondary">HP {{ $peserta->guruPamong->no_hp }}</span>@endif</dd>
         </dl>
       @else

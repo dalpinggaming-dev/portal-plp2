@@ -10,7 +10,7 @@ class DashboardController extends Controller
 {
     private function peserta(Request $request)
     {
-        return $request->user()->peserta()->with(['sekolahMitra', 'dpl', 'guruPamong', 'sertifikat'])->firstOrFail();
+        return $request->user()->peserta()->with(['sekolahMitra.dpls', 'guruPamong', 'sertifikat'])->firstOrFail();
     }
 
     public function index(Request $request)
