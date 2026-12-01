@@ -1,4 +1,3 @@
-@php use App\Support\FormatPlp; @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -99,7 +98,7 @@ table.rekap td.c { text-align: center; }
     <thead><tr><th style="width:40px">NO</th><th style="width:120px">NPM</th><th>NAMA MAHASISWA</th><th style="width:110px">PROGRAM STUDI</th><th style="width:60px">IPK</th><th style="width:120px">SEMESTER</th></tr></thead>
     <tbody>
     @forelse($s->pesertas as $i => $p)
-      <tr><td class="c">{{ $i + 1 }}</td><td class="c">{{ $p->nim }}</td><td>{{ $p->nama }}</td><td class="c">{{ FormatPlp::prodi($p->prodi) }}</td><td class="c">{{ FormatPlp::ipk($p->ipk) }}</td><td class="c">{{ FormatPlp::semester($p->semester) }}</td></tr>
+      <tr><td class="c">{{ $i + 1 }}</td><td class="c">{{ $p->nim }}</td><td>{{ $p->nama }}</td><td class="c">{{ \App\Support\FormatPlp::prodi($p->prodi) }}</td><td class="c">{{ \App\Support\FormatPlp::ipk($p->ipk) }}</td><td class="c">{{ \App\Support\FormatPlp::semester($p->semester) }}</td></tr>
     @empty
       <tr><td colspan="6" class="c">Belum ada peserta.</td></tr>
     @endforelse
@@ -107,7 +106,7 @@ table.rekap td.c { text-align: center; }
   </table>
 
   <div class="ttd">
-    {{ $atur['kota'] }}, {{ FormatPlp::tanggal($atur['tanggal_dokumen']) }}<br>
+    {{ $atur['kota'] }}, {{ \App\Support\FormatPlp::tanggal($atur['tanggal_dokumen']) }}<br>
     {{ $atur['jabatan_ttd'] }}
     <div class="ruang"></div>
     {{ $atur['nama_ttd'] ?: '........................................' }}<br>
