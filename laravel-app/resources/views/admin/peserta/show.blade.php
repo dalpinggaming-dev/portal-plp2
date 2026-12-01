@@ -1,6 +1,22 @@
 @extends('layouts.app')
 @section('title', 'Detail Peserta')
 @section('content')
+@php $sandiAwal = $peserta->user?->sandi_awal; @endphp
+@if(! session('akun') && $peserta->status === 'terverifikasi' && $peserta->user)
+<div class="alert {{ $sandiAwal ? 'alert-light border' : 'alert-secondary' }} small">
+  <i class="bi bi-person-lock"></i> <b>Akun login:</b> {{ $peserta->email }} —
+  @if($sandiAwal)
+    kata sandi awal <code class="fs-6" id="sandiAwal">{{ $sandiAwal }}</code> (belum diganti peserta)
+    @php $wa = \App\Services\AkunPesertaService::tautanWa($peserta, $sandiAwal); @endphp
+    <button type="button" class="btn btn-sm btn-outline-primary ms-1" onclick="navigator.clipboard.writeText(@js(\App\Services\AkunPesertaService::teksInfo($peserta, $sandiAwal))).then(()=>this.innerText='Tersalin')"><i class="bi bi-clipboard"></i> Salin info</button>
+    @if($wa)<a class="btn btn-sm btn-success ms-1" href="{{ $wa }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Kirim WA</a>@endif
+  @elseif($peserta->user->must_change_password)
+    kata sandi awal tidak tersimpan (akun dibuat sebelum fitur ini). Klik <b>Reset Kata Sandi</b> agar kata sandi awal baru tersimpan dan bisa dilihat di sini.
+  @else
+    peserta sudah mengganti kata sandinya sendiri. Jika lupa, gunakan <b>Reset Kata Sandi</b>.
+  @endif
+</div>
+@endif
 @if($akun = session('akun'))
 <div class="alert alert-info">
   <b>Akun login untuk {{ $akun['nama'] }}</b> — catat dan sampaikan kepada peserta. Kata sandi ini hanya ditampilkan sekali.
@@ -37,7 +53,7 @@ Kata sandi awal: {{ $akun['sandi'] }}</div>
         @if($peserta->status !== 'terverifikasi')
           <form method="POST" action="{{ route('admin.peserta.verifikasi', $peserta) }}" onsubmit="return confirm('Verifikasi peserta dan buat akun login?')">@csrf<button class="btn btn-success"><i class="bi bi-patch-check"></i> Verifikasi &amp; Buat Akun</button></form>
         @else
-          <form method="POST" action="{{ route('admin.peserta.reset', $peserta) }}" onsubmit="return confirm('Reset kata sandi peserta?')">@csrf<button class="btn btn-outline-primary"><i class="bi bi-key"></i> Reset Kata Sandi</button></form>
+          <button class="btn btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#formReset"><i class="bi bi-key"></i> Reset Kata Sandi</button>
         @endif
         @if($peserta->status !== 'ditolak')
           <button class="btn btn-outline-danger" data-bs-toggle="collapse" data-bs-target="#formTolak">Tolak</button>
@@ -56,6 +72,13 @@ Kata sandi awal: {{ $akun['sandi'] }}</div>
         <div class="col-12"><label class="form-label small mb-0">Alamat</label><textarea class="form-control form-control-sm" name="alamat" rows="2">{{ old('alamat', $peserta->alamat) }}</textarea></div>
         <div class="col-12"><button class="btn btn-primary btn-sm">Simpan Perubahan</button></div>
       </form>
+      @if($peserta->status === 'terverifikasi')
+      <form class="collapse mt-3" id="formReset" method="POST" action="{{ route('admin.peserta.reset', $peserta) }}" onsubmit="return confirm('Reset kata sandi peserta? Kata sandi lama tidak berlaku lagi.')">
+        @csrf
+        <input class="form-control form-control-sm mb-2" name="sandi_baru" minlength="8" placeholder="Kata sandi baru (kosongkan = dibuat otomatis)">
+        <button class="btn btn-primary btn-sm">Simpan Kata Sandi Baru</button>
+      </form>
+      @endif
       <form class="collapse mt-3" id="formTolak" method="POST" action="{{ route('admin.peserta.tolak', $peserta) }}">
         @csrf
         <textarea class="form-control mb-2" name="catatan" rows="2" placeholder="Alasan penolakan" required></textarea>

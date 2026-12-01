@@ -46,13 +46,25 @@ class PesertaController extends Controller
             ->with('success', 'Peserta diverifikasi dan akun diaktifkan.');
     }
 
-    public function resetSandi(Peserta $peserta, AkunPesertaService $akun)
+    public function resetSandi(Request $request, Peserta $peserta, AkunPesertaService $akun)
     {
         abort_unless($peserta->status === 'terverifikasi', 422, 'Peserta belum terverifikasi.');
-        $sandi = $akun->aktifkan($peserta);
+        $request->validate(['sandi_baru' => ['nullable', 'string', 'min:8', 'max:50']], [], ['sandi_baru' => 'kata sandi baru']);
+        $sandi = $akun->aktifkan($peserta, $request->input('sandi_baru'));
 
         return back()->with('akun', ['email' => $peserta->email, 'sandi' => $sandi, 'nama' => $peserta->nama])
             ->with('success', 'Kata sandi peserta direset.');
+    }
+
+    public function akun(Request $request)
+    {
+        $q = trim((string) $request->input('q'));
+        $daftar = Peserta::with('user')->where('status', 'terverifikasi')
+            ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('nama', 'like', "%$q%")
+                ->orWhere('nim', 'like', "%$q%")->orWhere('email', 'like', "%$q%")))
+            ->orderBy('nama')->paginate(50)->withQueryString();
+
+        return view('admin.peserta.akun', compact('daftar'));
     }
 
     public function tolak(Request $request, Peserta $peserta)

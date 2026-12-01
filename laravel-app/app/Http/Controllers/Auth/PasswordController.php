@@ -21,7 +21,7 @@ class PasswordController extends Controller
         ], [], ['sandi_lama' => 'kata sandi lama', 'password' => 'kata sandi baru']);
 
         $user = $request->user();
-        $user->forceFill(['password' => $request->password, 'must_change_password' => false])->save();
+        $user->forceFill(['password' => $request->password, 'sandi_awal' => null, 'must_change_password' => false])->save();
 
         return redirect()->route($user->isAdmin() ? 'admin.dashboard' : 'peserta.dashboard')
             ->with('success', 'Kata sandi berhasil diganti.');

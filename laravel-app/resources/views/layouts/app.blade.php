@@ -43,7 +43,8 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#eef5fc;min
     <nav class="nav flex-column gap-1 p-2 p-lg-0">
     @if(auth()->user()->isAdmin())
       <a class="nav-link {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}" href="{{ route('admin.dashboard') }}"><i class="bi bi-speedometer2"></i>Dasbor</a>
-      <a class="nav-link {{ request()->routeIs('admin.peserta.*') ? 'active' : '' }}" href="{{ route('admin.peserta.index') }}"><i class="bi bi-people"></i>Peserta</a>
+      <a class="nav-link {{ request()->routeIs('admin.peserta.*') && ! request()->routeIs('admin.peserta.akun') ? 'active' : '' }}" href="{{ route('admin.peserta.index') }}"><i class="bi bi-people"></i>Peserta</a>
+      <a class="nav-link {{ request()->routeIs('admin.peserta.akun') ? 'active' : '' }}" href="{{ route('admin.peserta.akun') }}"><i class="bi bi-person-lock"></i>Akun Peserta</a>
       <a class="nav-link {{ request()->routeIs('admin.berkas.*') ? 'active' : '' }}" href="{{ route('admin.berkas.index') }}"><i class="bi bi-folder2-open"></i>Berkas Peserta</a>
       <a class="nav-link {{ request()->routeIs('admin.sekolah.*') ? 'active' : '' }}" href="{{ route('admin.sekolah.index') }}"><i class="bi bi-building"></i>Sekolah Mitra</a>
       <a class="nav-link {{ request()->routeIs('admin.pembimbing.*') ? 'active' : '' }}" href="{{ route('admin.pembimbing.index') }}"><i class="bi bi-person-badge"></i>DPL &amp; Guru Pamong</a>
