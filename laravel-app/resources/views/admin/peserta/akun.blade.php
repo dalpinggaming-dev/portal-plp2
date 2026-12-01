@@ -1,6 +1,10 @@
 @extends('layouts.app')
 @section('title', 'Akun Peserta')
 @section('content')
+@if(session('gagal_impor'))
+  <div class="alert alert-warning"><b>Tidak berhasil diproses:</b><ul class="mb-0">@foreach(session('gagal_impor') as $g)<li>{{ $g }}</li>@endforeach</ul></div>
+@endif
+@php $baru = session('baru_diverifikasi', []); @endphp
 <div class="card p-3 mb-3">
   <form class="d-flex flex-wrap gap-2" method="GET">
     <input class="form-control" style="max-width:320px" name="q" value="{{ request('q') }}" placeholder="Cari nama, NIM/NPM, email">
@@ -17,8 +21,8 @@
     <tbody>
     @forelse($daftar as $p)
       @php $sandi = $p->user?->sandi_awal; @endphp
-      <tr>
-        <td class="fw-semibold">{{ $p->nama }}</td>
+      <tr class="{{ in_array($p->id, $baru) ? 'table-success' : '' }}">
+        <td class="fw-semibold">{{ $p->nama }}@if(in_array($p->id, $baru)) <span class="badge text-bg-success">Baru</span>@endif</td>
         <td>{{ $p->nim }}</td>
         <td class="small">{{ $p->email }}</td>
         <td>

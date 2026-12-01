@@ -42,6 +42,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/peserta', [Admin\PesertaController::class, 'index'])->name('peserta.index');
         Route::get('/akun-peserta', [Admin\PesertaController::class, 'akun'])->name('peserta.akun');
+        Route::post('/peserta/verifikasi-massal', [Admin\PesertaController::class, 'verifikasiMassal'])->name('peserta.verifikasi-massal');
         Route::post('/peserta/impor', [Admin\PesertaController::class, 'impor'])->name('peserta.impor');
         Route::get('/peserta/{peserta}', [Admin\PesertaController::class, 'show'])->name('peserta.show');
         Route::post('/peserta/{peserta}/verifikasi', [Admin\PesertaController::class, 'verifikasi'])->name('peserta.verifikasi');

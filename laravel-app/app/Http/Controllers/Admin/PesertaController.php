@@ -46,6 +46,39 @@ class PesertaController extends Controller
             ->with('success', 'Peserta diverifikasi dan akun diaktifkan.');
     }
 
+    public function verifikasiMassal(Request $request, AkunPesertaService $akun)
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:200'],
+            'ids.*' => ['integer', 'exists:pesertas,id'],
+        ], ['ids.required' => 'Centang minimal satu peserta terlebih dahulu.', 'ids.max' => 'Maksimal 200 peserta sekali proses.']);
+
+        $berhasil = [];
+        $dilewati = 0;
+        $gagal = [];
+        foreach (Peserta::whereIn('id', $data['ids'])->orderBy('nama')->get() as $p) {
+            if ($p->status === 'terverifikasi') {
+                $dilewati++;
+                continue;
+            }
+            try {
+                $akun->aktifkan($p);
+                $berhasil[] = $p->id;
+            } catch (\Throwable $e) {
+                $gagal[] = $p->nama.': '.($e->getMessage() ?: 'gagal membuat akun');
+            }
+        }
+
+        $pesan = count($berhasil).' peserta diverifikasi dan akunnya dibuat.'
+            .($dilewati ? " $dilewati sudah terverifikasi sebelumnya (dilewati)." : '')
+            .(count($berhasil) ? ' Kirim info akun lewat tombol WhatsApp/Salin di bawah.' : '');
+
+        return redirect()->route('admin.peserta.akun')
+            ->with('success', $pesan)
+            ->with('baru_diverifikasi', $berhasil)
+            ->with('gagal_impor', $gagal);
+    }
+
     public function resetSandi(Request $request, Peserta $peserta, AkunPesertaService $akun)
     {
         abort_unless($peserta->status === 'terverifikasi', 422, 'Peserta belum terverifikasi.');
