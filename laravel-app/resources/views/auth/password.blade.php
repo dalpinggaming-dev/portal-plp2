@@ -2,6 +2,7 @@
 @section('title', 'Ganti Kata Sandi')
 @section('content')
 <div class="card p-4" style="max-width:520px">
+  <p class="small text-secondary">Akun yang sedang masuk: <b>{{ auth()->user()->name }}</b> ({{ auth()->user()->email }}). Jika ini bukan akun Anda, klik <b>Keluar</b> terlebih dahulu.</p>
   <form method="POST" action="{{ route('password.update') }}">
     @csrf @method('PUT')
     <div class="mb-3"><label class="form-label" for="sandi_lama">Kata sandi lama / awal</label>
