@@ -1,6 +1,7 @@
 @extends('layouts.app')
 @section('title', 'DPL & Guru Pamong')
 @section('content')
+<div class="mb-3"><a class="btn btn-outline-primary" href="{{ route('admin.sertifikat-pembimbing.index') }}"><i class="bi bi-award"></i> Sertifikat DPL &amp; Guru Pamong</a></div>
 <div class="card p-4 mb-4">
   <h2 class="h6 fw-bold">Tambah Pembimbing</h2>
   <form method="POST" action="{{ route('admin.pembimbing.store') }}" class="row g-2">

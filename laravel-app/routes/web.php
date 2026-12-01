@@ -61,6 +61,12 @@ Route::middleware('auth')->group(function () {
 
         Route::resource('sekolah', Admin\SekolahMitraController::class)
             ->only(['index', 'store', 'update', 'destroy'])->parameters(['sekolah' => 'sekolah']);
+        Route::get('/pembimbing-sertifikat', [Admin\SertifikatPembimbingController::class, 'index'])->name('sertifikat-pembimbing.index');
+        Route::post('/pembimbing-sertifikat/massal', [Admin\SertifikatPembimbingController::class, 'massal'])->name('sertifikat-pembimbing.massal');
+        Route::post('/pembimbing/{pembimbing}/sertifikat', [Admin\SertifikatPembimbingController::class, 'store'])->name('sertifikat-pembimbing.store');
+        Route::get('/pembimbing-sertifikat/{sertifikat}/unduh', [Admin\SertifikatPembimbingController::class, 'download'])->name('sertifikat-pembimbing.unduh');
+        Route::delete('/pembimbing-sertifikat/{sertifikat}', [Admin\SertifikatPembimbingController::class, 'destroy'])->name('sertifikat-pembimbing.destroy');
+
         Route::resource('pembimbing', Admin\PembimbingController::class)
             ->only(['index', 'store', 'update', 'destroy']);
     });

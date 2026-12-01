@@ -43,6 +43,7 @@ class PembimbingController extends Controller
 
     public function destroy(Pembimbing $pembimbing)
     {
+        if ($pembimbing->sertifikat?->path) \Illuminate\Support\Facades\Storage::disk('local')->delete($pembimbing->sertifikat->path);
         $pembimbing->delete();
         return back()->with('success', 'Pembimbing dihapus.');
     }
