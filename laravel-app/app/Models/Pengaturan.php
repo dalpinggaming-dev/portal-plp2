@@ -1,0 +1,46 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Pengaturan extends Model
+{
+    protected $table = 'pengaturans';
+    protected $primaryKey = 'kunci';
+    public $incrementing = false;
+    protected $keyType = 'string';
+    protected $fillable = ['kunci', 'nilai'];
+
+    /** Nilai bawaan dokumen (dapat diubah admin di halaman Cetak Rekap). */
+    public const BAWAAN = [
+        'semester' => 'Ganjil',
+        'tahun_akademik' => '2026/2027',
+        'kop_1' => 'KEMENTERIAN PENDIDIKAN TINGGI, SAINS, DAN TEKNOLOGI',
+        'kop_2' => 'UNIVERSITAS KHAIRUN',
+        'kop_3' => 'UNIT PELAKSANA TEKNIS PPL (UPT-PPL)',
+        'kop_alamat' => 'Jl. Bandara Babullah Telp (0921) 21550-23368-25790 Fax. 0921-23364 P.O.Box 53 Kode Pos 97728',
+        'kota' => 'Ternate',
+        'tanggal_dokumen' => null,
+        'jabatan_ttd' => 'Ketua UPT-PPL',
+        'nama_ttd' => '',
+        'nip_ttd' => '',
+        'logo_path' => null,
+    ];
+
+    public static function semua(): array
+    {
+        $tersimpan = static::pluck('nilai', 'kunci')->all();
+
+        return array_merge(self::BAWAAN, array_intersect_key($tersimpan, self::BAWAAN));
+    }
+
+    public static function simpan(array $data): void
+    {
+        foreach ($data as $k => $v) {
+            if (array_key_exists($k, self::BAWAAN)) {
+                static::updateOrCreate(['kunci' => $k], ['nilai' => $v]);
+            }
+        }
+    }
+}

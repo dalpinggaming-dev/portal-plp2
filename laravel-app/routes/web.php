@@ -59,6 +59,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/pembagian', [Admin\PembagianController::class, 'index'])->name('pembagian.index');
         Route::post('/pembagian/rancang', [Admin\PembagianController::class, 'rancang'])->name('pembagian.rancang');
         Route::post('/pembagian/simpan', [Admin\PembagianController::class, 'simpan'])->name('pembagian.simpan');
+        Route::post('/pembagian/tempatkan', [Admin\PembagianController::class, 'tempatkan'])->name('pembagian.tempatkan');
+        Route::post('/pembagian/keluarkan/{peserta}', [Admin\PembagianController::class, 'keluarkan'])->name('pembagian.keluarkan');
+        Route::get('/pembagian/cetak', [Admin\PembagianController::class, 'cetak'])->name('pembagian.cetak');
+        Route::post('/pembagian/pengaturan', [Admin\PembagianController::class, 'simpanPengaturan'])->name('pembagian.pengaturan');
         Route::post('/pembagian/batal', [Admin\PembagianController::class, 'batal'])->name('pembagian.batal');
 
         Route::get('/berkas', [Admin\BerkasController::class, 'index'])->name('berkas.index');

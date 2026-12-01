@@ -21,4 +21,14 @@ return [
     ],
     // Prodi lain (dan prodi kosong) ditempatkan di jenjang berikut.
     'jenjang_default' => ['SMP', 'SMA', 'SMK'],
+
+    // Singkatan prodi pada dokumen rekap pembagian lokasi (pola regex => singkatan).
+    'singkatan_prodi' => [
+        '/paud/i' => 'PAUD',
+        '/(pgsd|guru sekolah dasar)/i' => 'PGSD',
+        '/(ppkn|pancasila)/i' => 'PPKn',
+        '/bahasa inggris/i' => 'Pend. B. Inggris',
+        '/bahasa dan sastra indonesia/i' => 'PBSI',
+        '/\bipa\b/i' => 'Pend. IPA',
+    ],
 ];
