@@ -10,8 +10,13 @@ class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, string $role): Response
     {
-        if (! $request->user() || $request->user()->role !== $role) {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+        if (! $request->user()) {
+            return redirect()->route('login');
+        }
+        if ($request->user()->role !== $role) {
+            // Arahkan ke dasbor sesuai peran, bukan halaman 403.
+            return redirect()->route($request->user()->isAdmin() ? 'admin.dashboard' : 'peserta.dashboard')
+                ->with('warning', 'Halaman tersebut bukan untuk akun Anda. Anda diarahkan ke dasbor Anda.');
         }
 
         // Peserta yang statusnya dibatalkan/ditolak setelah login langsung dikeluarkan.

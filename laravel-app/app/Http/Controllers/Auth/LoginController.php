@@ -37,7 +37,12 @@ class LoginController extends Controller
 
         $user->forceFill(['last_login_at' => now()])->save();
 
-        return redirect()->intended($user->isAdmin() ? route('admin.dashboard') : route('peserta.dashboard'));
+        // Hanya kembali ke halaman tujuan sebelumnya bila sesuai peran; selain itu ke dasbor masing-masing.
+        $beranda = $user->isAdmin() ? route('admin.dashboard') : route('peserta.dashboard');
+        $tujuan = (string) $request->session()->pull('url.intended', '');
+        $awalan = $user->isAdmin() ? url('/admin') : url('/peserta');
+
+        return redirect(str_starts_with($tujuan, $awalan) ? $tujuan : $beranda);
     }
 
     public function logout(Request $request)
