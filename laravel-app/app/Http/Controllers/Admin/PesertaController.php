@@ -108,9 +108,9 @@ class PesertaController extends Controller
 
         $header = array_shift($semua);
         $cek = $layanan->normalisasi(array_fill_keys($header, 'x'));
-        $kurang = array_diff(['email', 'nim', 'nama'], array_keys($cek));
+        $kurang = array_diff(['email', 'nim', 'nama'], array_keys(array_filter($cek, fn ($v, $k) => $k !== '_lain', ARRAY_FILTER_USE_BOTH)));
         if ($kurang) {
-            return back()->withErrors(['berkas_impor' => 'Kolom wajib tidak ditemukan: '.implode(', ', $kurang)
+            return back()->withErrors(['berkas_impor' => 'Kolom wajib tidak ditemukan: '.str_replace('nim', 'NIM/NPM', implode(', ', $kurang))
                 .'. Judul kolom yang terbaca: '.implode(' | ', array_filter($header)).'.']);
         }
 

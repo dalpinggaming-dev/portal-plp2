@@ -25,6 +25,8 @@ Kata sandi awal: {{ $akun['sandi'] }}</div>
         <dt class="col-5">Nomor HP</dt><dd class="col-7">{{ $peserta->no_hp ?? '—' }}</dd>
         <dt class="col-5">Program studi</dt><dd class="col-7">{{ $peserta->prodi ?? '—' }}</dd>
         <dt class="col-5">Semester</dt><dd class="col-7">{{ $peserta->semester ?? '—' }}</dd>
+        @if($peserta->alamat)<dt class="col-5">Alamat</dt><dd class="col-7">{{ $peserta->alamat }}</dd>@endif
+        <dt class="col-5">Sekolah pilihan</dt><dd class="col-7">{{ $peserta->sekolah_pilihan ?? '—' }}</dd>
         <dt class="col-5">Sumber data</dt><dd class="col-7">{{ ['csv' => 'Impor CSV', 'excel' => 'Impor Excel'][$peserta->sumber] ?? 'Google Form' }}</dd>
         <dt class="col-5">Login terakhir</dt><dd class="col-7">{{ $peserta->user?->last_login_at?->format('d/m/Y H:i') ?? 'Belum pernah' }}</dd>
         @if($peserta->catatan)<dt class="col-5">Catatan</dt><dd class="col-7">{{ $peserta->catatan }}</dd>@endif
@@ -46,6 +48,27 @@ Kata sandi awal: {{ $akun['sandi'] }}</div>
       </form>
     </div>
 
+    @if($peserta->data_form)
+    <div class="card p-4 mb-4">
+      <h2 class="h5 fw-bold">Data &amp; Lampiran Formulir</h2>
+      <dl class="row small mb-0">
+        @foreach($peserta->data_form as $judul => $nilai)
+          <dt class="col-5">{{ $judul }}</dt>
+          <dd class="col-7">
+            @php $tautan = preg_split('/[\s,]+/', (string) $nilai, -1, PREG_SPLIT_NO_EMPTY); @endphp
+            @if(collect($tautan)->every(fn ($t) => str_starts_with($t, 'http')))
+              @foreach($tautan as $n => $t)
+                <a class="btn btn-sm btn-outline-primary mb-1" href="{{ $t }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right"></i> Buka{{ count($tautan) > 1 ? ' '.($n + 1) : '' }}</a>
+              @endforeach
+            @else
+              {{ $nilai }}
+            @endif
+          </dd>
+        @endforeach
+      </dl>
+    </div>
+    @endif
+
     <div class="card p-4 mb-4">
       <h2 class="h5 fw-bold">Penempatan</h2>
       <form method="POST" action="{{ route('admin.peserta.penempatan', $peserta) }}">
@@ -53,7 +76,7 @@ Kata sandi awal: {{ $akun['sandi'] }}</div>
         <label class="form-label small" for="sekolah_mitra_id">Sekolah mitra</label>
         <select class="form-select mb-2" id="sekolah_mitra_id" name="sekolah_mitra_id">
           <option value="">— Belum ditempatkan —</option>
-          @foreach($sekolah as $s)<option value="{{ $s->id }}" @selected($peserta->sekolah_mitra_id == $s->id)>{{ $s->nama }}</option>@endforeach
+          @foreach($sekolah as $s)<option value="{{ $s->id }}" @selected($peserta->sekolah_mitra_id == $s->id)>{{ $s->nama }}{{ $peserta->sekolah_pilihan && \Illuminate\Support\Str::contains(\Illuminate\Support\Str::lower($peserta->sekolah_pilihan), \Illuminate\Support\Str::lower($s->nama)) ? ' ★ pilihan peserta' : '' }}</option>@endforeach
         </select>
         <label class="form-label small" for="dpl_id">Dosen Pembimbing Lapangan</label>
         <select class="form-select mb-2" id="dpl_id" name="dpl_id">

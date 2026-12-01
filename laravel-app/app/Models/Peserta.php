@@ -12,11 +12,11 @@ class Peserta extends Model
     protected $table = 'pesertas';
 
     protected $fillable = [
-        'user_id', 'nim', 'nama', 'email', 'no_hp', 'prodi', 'semester', 'status', 'catatan',
+        'user_id', 'nim', 'nama', 'email', 'no_hp', 'prodi', 'semester', 'sekolah_pilihan', 'alamat', 'status', 'catatan', 'data_form',
         'sekolah_mitra_id', 'dpl_id', 'guru_pamong_id', 'sumber', 'diverifikasi_at',
     ];
 
-    protected $casts = ['diverifikasi_at' => 'datetime'];
+    protected $casts = ['diverifikasi_at' => 'datetime', 'data_form' => 'array'];
 
     public const STATUS = ['menunggu' => 'Menunggu Verifikasi', 'terverifikasi' => 'Terverifikasi', 'ditolak' => 'Ditolak'];
 

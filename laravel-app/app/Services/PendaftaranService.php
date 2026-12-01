@@ -16,22 +16,31 @@ class PendaftaranService
         // Pola dicocokkan per kata, agar "wa" tidak menangkap "mahasiswa".
         $peta = [
             'email' => '/\b(e-?mail|surel)\b/u',
-            'nim' => '/\b(nim|nomor induk mahasiswa)\b/u',
+            'nim' => '/\b(nim|npm|nomor induk mahasiswa|nomor pokok mahasiswa)\b/u',
             'nama' => '/^(nama|nama lengkap|nama mahasiswa|nama lengkap mahasiswa)\b(?!.*(sekolah|dosen|guru|orang tua|ibu|ayah))/u',
             'prodi' => '/\b(program studi|prodi|jurusan)\b/u',
-            'semester' => '/\bsemester\b/u',
-            'no_hp' => '/\b(hp|no\.? ?hp|whatsapp|wa|telepon|telp|nomor handphone)\b/u',
+            'semester' => '/^semester\b/u',
+            'no_hp' => '/\b(hp|no\.? ?hp|whatsapp|wa|telepon|telp|nomor handphone|kontak)\b/u',
+            'sekolah_pilihan' => '/\bsekolah\b.*\b(praktik|praktek|pilihan|diinginkan|tujuan)\b/u',
+            'alamat' => '/^alamat\b(?!.*e-?mail)/u',
         ];
+        $abaikan = '/^(timestamp|cap waktu|stempel waktu)$/u';
 
-        $hasil = [];
+        $hasil = ['_lain' => []];
         foreach ($baris as $kunci => $nilai) {
-            $k = Str::lower(trim((string) $kunci));
+            $judul = trim((string) $kunci);
+            $k = Str::lower($judul);
             $nilai = is_array($nilai) ? implode(', ', $nilai) : trim((string) $nilai);
+            $cocok = false;
             foreach ($peta as $field => $pola) {
                 if (! isset($hasil[$field]) && preg_match($pola, $k)) {
                     $hasil[$field] = $nilai;
+                    $cocok = true;
                     break;
                 }
+            }
+            if (! $cocok && $judul !== '' && $nilai !== '' && ! preg_match($abaikan, $k)) {
+                $hasil['_lain'][$judul] = $nilai;
             }
         }
 
@@ -65,6 +74,9 @@ class PendaftaranService
             'no_hp' => $data['no_hp'] ?? null,
             'prodi' => $data['prodi'] ?? null,
             'semester' => $data['semester'] ?? null,
+            'sekolah_pilihan' => $data['sekolah_pilihan'] ?? null,
+            'alamat' => $data['alamat'] ?? null,
+            'data_form' => ! empty($data['_lain']) ? $data['_lain'] : null,
         ], fn ($v) => $v !== null && $v !== '');
 
         if ($peserta) {
