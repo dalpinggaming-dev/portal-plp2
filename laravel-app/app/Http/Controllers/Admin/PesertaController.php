@@ -63,6 +63,26 @@ class PesertaController extends Controller
         return back()->with('success', 'Pendaftaran ditolak. Peserta tidak dapat masuk ke sistem.');
     }
 
+    public function update(Request $request, Peserta $peserta)
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:150'],
+            'nim' => ['required', 'string', 'max:30', 'unique:pesertas,nim,'.$peserta->id],
+            'jenis_kelamin' => ['nullable', \Illuminate\Validation\Rule::in(Peserta::JENIS_KELAMIN)],
+            'prodi' => ['nullable', 'string', 'max:150'],
+            'semester' => ['nullable', 'integer', 'min:1', 'max:14'],
+            'ipk' => ['nullable', 'regex:/^[0-4]([.,][0-9]{1,2})?$/'],
+            'no_hp' => ['nullable', 'string', 'max:30'],
+            'alamat' => ['nullable', 'string', 'max:500'],
+        ], ['ipk.regex' => 'IPK harus berupa angka 0,00 sampai 4,00 (contoh 3,45).'], ['ipk' => 'IPK', 'nim' => 'NIM/NPM']);
+
+        $data['ipk'] = PendaftaranService::ipk($data['ipk'] ?? null);
+        $peserta->update($data);
+        $peserta->user?->update(['name' => $peserta->nama]);
+
+        return back()->with('success', 'Data peserta diperbarui.');
+    }
+
     public function penempatan(Request $request, Peserta $peserta)
     {
         $data = $request->validate([

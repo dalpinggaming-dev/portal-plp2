@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/peserta/{peserta}/verifikasi', [Admin\PesertaController::class, 'verifikasi'])->name('peserta.verifikasi');
         Route::post('/peserta/{peserta}/tolak', [Admin\PesertaController::class, 'tolak'])->name('peserta.tolak');
         Route::post('/peserta/{peserta}/reset-sandi', [Admin\PesertaController::class, 'resetSandi'])->name('peserta.reset');
+        Route::put('/peserta/{peserta}', [Admin\PesertaController::class, 'update'])->name('peserta.update');
         Route::put('/peserta/{peserta}/penempatan', [Admin\PesertaController::class, 'penempatan'])->name('peserta.penempatan');
         Route::delete('/peserta/{peserta}', [Admin\PesertaController::class, 'destroy'])->name('peserta.destroy');
 

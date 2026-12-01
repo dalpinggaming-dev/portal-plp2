@@ -32,9 +32,12 @@ class DashboardController extends Controller
         // NIM, nama, dan email mengikuti data verifikasi; perubahan diajukan ke admin.
         $data = $request->validate([
             'no_hp' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s]+$/'],
-            'semester' => ['nullable', 'string', 'max:10'],
-        ], [], ['no_hp' => 'nomor HP']);
+            'semester' => ['nullable', 'integer', 'min:1', 'max:14'],
+            'ipk' => ['nullable', 'regex:/^[0-4]([.,][0-9]{1,2})?$/'],
+            'jenis_kelamin' => ['nullable', \Illuminate\Validation\Rule::in(\App\Models\Peserta::JENIS_KELAMIN)],
+        ], ['ipk.regex' => 'IPK harus berupa angka 0,00 sampai 4,00 (contoh 3,45).'], ['no_hp' => 'nomor HP', 'ipk' => 'IPK']);
 
+        $data['ipk'] = \App\Services\PendaftaranService::ipk($data['ipk'] ?? null);
         $peserta->update($data);
 
         return back()->with('success', 'Profil berhasil diperbarui.');

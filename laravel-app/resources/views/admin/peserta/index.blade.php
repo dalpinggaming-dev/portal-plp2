@@ -24,17 +24,19 @@
 </div>
 <div class="card p-3">
   <div class="table-responsive"><table class="table align-middle">
-    <thead><tr><th>Nama</th><th>NIM</th><th>Prodi</th><th>Email</th><th>Sekolah Mitra</th><th>Status</th><th></th></tr></thead>
+    <thead><tr><th>Nama</th><th>NIM/NPM</th><th>L/P</th><th>Prodi</th><th>Smt</th><th>IPK</th><th>Sekolah Mitra</th><th>Status</th><th></th></tr></thead>
     <tbody>
     @forelse($daftar as $p)
       <tr>
-        <td class="fw-semibold">{{ $p->nama }}</td><td>{{ $p->nim }}</td><td>{{ $p->prodi }}</td><td class="small">{{ $p->email }}</td>
+        <td class="fw-semibold">{{ $p->nama }}<div class="small text-secondary fw-normal">{{ $p->email }}</div></td><td>{{ $p->nim }}</td>
+        <td>{{ ['Laki-laki' => 'L', 'Perempuan' => 'P'][$p->jenis_kelamin] ?? '—' }}</td><td class="small">{{ $p->prodi }}</td>
+        <td>{{ $p->semester ?? '—' }}</td><td>{{ $p->ipk ? str_replace('.', ',', $p->ipk) : '—' }}</td>
         <td class="small">{{ $p->sekolahMitra->nama ?? '—' }}</td>
         <td><span class="badge badge-{{ $p->status }}">{{ $p->statusLabel() }}</span></td>
         <td><a class="btn btn-sm btn-primary" href="{{ route('admin.peserta.show', $p) }}">Detail</a></td>
       </tr>
     @empty
-      <tr><td colspan="7" class="text-secondary">Tidak ada data.</td></tr>
+      <tr><td colspan="9" class="text-secondary">Tidak ada data.</td></tr>
     @endforelse
     </tbody></table></div>
   {{ $daftar->links('pagination::bootstrap-5') }}

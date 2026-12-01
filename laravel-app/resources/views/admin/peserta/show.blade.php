@@ -20,11 +20,13 @@ Kata sandi awal: {{ $akun['sandi'] }}</div>
         <span class="badge badge-{{ $peserta->status }}">{{ $peserta->statusLabel() }}</span>
       </div>
       <dl class="row small mb-3">
-        <dt class="col-5">NIM</dt><dd class="col-7">{{ $peserta->nim }}</dd>
+        <dt class="col-5">NIM/NPM</dt><dd class="col-7">{{ $peserta->nim }}</dd>
+        <dt class="col-5">Jenis kelamin</dt><dd class="col-7">{{ $peserta->jenis_kelamin ?? '—' }}</dd>
         <dt class="col-5">Email</dt><dd class="col-7">{{ $peserta->email }}</dd>
         <dt class="col-5">Nomor HP</dt><dd class="col-7">{{ $peserta->no_hp ?? '—' }}</dd>
         <dt class="col-5">Program studi</dt><dd class="col-7">{{ $peserta->prodi ?? '—' }}</dd>
         <dt class="col-5">Semester</dt><dd class="col-7">{{ $peserta->semester ?? '—' }}</dd>
+        <dt class="col-5">IPK</dt><dd class="col-7">{{ $peserta->ipk ? str_replace('.', ',', $peserta->ipk) : '—' }}</dd>
         @if($peserta->alamat)<dt class="col-5">Alamat</dt><dd class="col-7">{{ $peserta->alamat }}</dd>@endif
         <dt class="col-5">Sekolah pilihan</dt><dd class="col-7">{{ $peserta->sekolah_pilihan ?? '—' }}</dd>
         <dt class="col-5">Sumber data</dt><dd class="col-7">{{ ['csv' => 'Impor CSV', 'excel' => 'Impor Excel'][$peserta->sumber] ?? 'Google Form' }}</dd>
@@ -40,7 +42,20 @@ Kata sandi awal: {{ $akun['sandi'] }}</div>
         @if($peserta->status !== 'ditolak')
           <button class="btn btn-outline-danger" data-bs-toggle="collapse" data-bs-target="#formTolak">Tolak</button>
         @endif
+        <button class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#formUbah"><i class="bi bi-pencil"></i> Ubah Data</button>
       </div>
+      <form class="collapse mt-3 row g-2" id="formUbah" method="POST" action="{{ route('admin.peserta.update', $peserta) }}">
+        @csrf @method('PUT')
+        <div class="col-12"><label class="form-label small mb-0">Nama</label><input class="form-control form-control-sm" name="nama" value="{{ old('nama', $peserta->nama) }}" required></div>
+        <div class="col-6"><label class="form-label small mb-0">NIM/NPM</label><input class="form-control form-control-sm" name="nim" value="{{ old('nim', $peserta->nim) }}" required></div>
+        <div class="col-6"><label class="form-label small mb-0">Jenis kelamin</label><select class="form-select form-select-sm" name="jenis_kelamin"><option value="">—</option>@foreach(\App\Models\Peserta::JENIS_KELAMIN as $jk)<option @selected(old('jenis_kelamin', $peserta->jenis_kelamin) === $jk)>{{ $jk }}</option>@endforeach</select></div>
+        <div class="col-12"><label class="form-label small mb-0">Program studi</label><input class="form-control form-control-sm" name="prodi" value="{{ old('prodi', $peserta->prodi) }}"></div>
+        <div class="col-6"><label class="form-label small mb-0">Semester</label><input class="form-control form-control-sm" type="number" min="1" max="14" name="semester" value="{{ old('semester', $peserta->semester) }}"></div>
+        <div class="col-6"><label class="form-label small mb-0">IPK</label><input class="form-control form-control-sm" name="ipk" inputmode="decimal" placeholder="3,45" value="{{ old('ipk', $peserta->ipk ? str_replace('.', ',', $peserta->ipk) : '') }}"></div>
+        <div class="col-12"><label class="form-label small mb-0">Nomor HP</label><input class="form-control form-control-sm" name="no_hp" value="{{ old('no_hp', $peserta->no_hp) }}"></div>
+        <div class="col-12"><label class="form-label small mb-0">Alamat</label><textarea class="form-control form-control-sm" name="alamat" rows="2">{{ old('alamat', $peserta->alamat) }}</textarea></div>
+        <div class="col-12"><button class="btn btn-primary btn-sm">Simpan Perubahan</button></div>
+      </form>
       <form class="collapse mt-3" id="formTolak" method="POST" action="{{ route('admin.peserta.tolak', $peserta) }}">
         @csrf
         <textarea class="form-control mb-2" name="catatan" rows="2" placeholder="Alasan penolakan" required></textarea>
