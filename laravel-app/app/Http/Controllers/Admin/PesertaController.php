@@ -8,6 +8,7 @@ use App\Models\Peserta;
 use App\Models\SekolahMitra;
 use App\Services\AkunPesertaService;
 use App\Services\PendaftaranService;
+use App\Services\SpreadsheetReader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -82,33 +83,61 @@ class PesertaController extends Controller
         return back()->with('success', 'Penempatan disimpan.');
     }
 
-    public function impor(Request $request, PendaftaranService $layanan)
+    public function impor(Request $request, PendaftaranService $layanan, SpreadsheetReader $pembaca)
     {
-        $request->validate(['csv' => ['required', 'file', 'mimes:csv,txt', 'max:5120']], [], ['csv' => 'file CSV']);
+        $request->validate(['berkas_impor' => ['required', 'file', 'max:10240']], [
+            'berkas_impor.required' => 'Pilih file Excel (.xlsx) atau CSV terlebih dahulu.',
+            'berkas_impor.max' => 'Ukuran file maksimal 10 MB.',
+        ]);
 
-        $fh = fopen($request->file('csv')->getRealPath(), 'r');
-        $baris1 = fgets($fh);
-        $pemisah = substr_count($baris1, ';') > substr_count($baris1, ',') ? ';' : ',';
-        $header = str_getcsv(preg_replace('/^\xEF\xBB\xBF/', '', $baris1), $pemisah);
+        $file = $request->file('berkas_impor');
+        $ekstensi = strtolower($file->getClientOriginalExtension());
+        if (! in_array($ekstensi, ['xlsx', 'csv', 'txt'], true)) {
+            return back()->withErrors(['berkas_impor' => "Format .$ekstensi tidak didukung. Gunakan file Excel (.xlsx) atau CSV dari jawaban Google Form."]);
+        }
+
+        try {
+            $semua = $pembaca->baca($file->getRealPath(), $ekstensi);
+        } catch (\Throwable $e) {
+            return back()->withErrors(['berkas_impor' => $e->getMessage()]);
+        }
+
+        if (count($semua) < 2) {
+            return back()->withErrors(['berkas_impor' => 'File kosong atau hanya berisi judul kolom.']);
+        }
+
+        $header = array_shift($semua);
+        $cek = $layanan->normalisasi(array_fill_keys($header, 'x'));
+        $kurang = array_diff(['email', 'nim', 'nama'], array_keys($cek));
+        if ($kurang) {
+            return back()->withErrors(['berkas_impor' => 'Kolom wajib tidak ditemukan: '.implode(', ', $kurang)
+                .'. Judul kolom yang terbaca: '.implode(' | ', array_filter($header)).'.']);
+        }
 
         $hasil = ['baru' => 0, 'diperbarui' => 0, 'gagal' => []];
-        $no = 1;
-        while (($kolom = fgetcsv($fh, 0, $pemisah)) !== false) {
-            $no++;
-            if (count(array_filter($kolom)) === 0) continue;
-            $baris = array_combine($header, array_pad(array_slice($kolom, 0, count($header)), count($header), ''));
-            [$p, $ket] = $layanan->simpan($layanan->normalisasi($baris), 'csv');
+        foreach ($semua as $i => $kolom) {
+            if (count(array_filter($kolom, fn ($v) => $v !== '')) === 0) {
+                continue;
+            }
+            $kolom = array_pad(array_slice($kolom, 0, count($header)), count($header), '');
+            $baris = [];
+            foreach ($header as $j => $judul) {
+                if ($judul !== '' && ! array_key_exists($judul, $baris)) {
+                    $baris[$judul] = $kolom[$j];
+                }
+            }
+            [$p, $ket] = $layanan->simpan($layanan->normalisasi($baris), $ekstensi === 'xlsx' ? 'excel' : 'csv');
             if ($p) {
                 $hasil[$ket]++;
             } else {
-                $hasil['gagal'][] = "Baris $no: $ket";
+                $hasil['gagal'][] = 'Baris '.($i + 2).": $ket";
             }
         }
-        fclose($fh);
 
-        $pesan = "Impor selesai: {$hasil['baru']} pendaftar baru, {$hasil['diperbarui']} diperbarui.";
+        $pesan = "Impor selesai: {$hasil['baru']} pendaftar baru, {$hasil['diperbarui']} diperbarui"
+            .($hasil['gagal'] ? ', '.count($hasil['gagal']).' baris dilewati.' : '.');
 
-        return back()->with('success', $pesan)->with('gagal_impor', array_slice($hasil['gagal'], 0, 20));
+        return back()->with('success', $pesan)->with('gagal_impor', array_slice($hasil['gagal'], 0, 30));
     }
 
     public function destroy(Peserta $peserta)

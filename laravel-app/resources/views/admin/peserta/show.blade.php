@@ -25,7 +25,7 @@ Kata sandi awal: {{ $akun['sandi'] }}</div>
         <dt class="col-5">Nomor HP</dt><dd class="col-7">{{ $peserta->no_hp ?? '—' }}</dd>
         <dt class="col-5">Program studi</dt><dd class="col-7">{{ $peserta->prodi ?? '—' }}</dd>
         <dt class="col-5">Semester</dt><dd class="col-7">{{ $peserta->semester ?? '—' }}</dd>
-        <dt class="col-5">Sumber data</dt><dd class="col-7">{{ $peserta->sumber === 'csv' ? 'Impor CSV' : 'Google Form' }}</dd>
+        <dt class="col-5">Sumber data</dt><dd class="col-7">{{ ['csv' => 'Impor CSV', 'excel' => 'Impor Excel'][$peserta->sumber] ?? 'Google Form' }}</dd>
         <dt class="col-5">Login terakhir</dt><dd class="col-7">{{ $peserta->user?->last_login_at?->format('d/m/Y H:i') ?? 'Belum pernah' }}</dd>
         @if($peserta->catatan)<dt class="col-5">Catatan</dt><dd class="col-7">{{ $peserta->catatan }}</dd>@endif
       </dl>

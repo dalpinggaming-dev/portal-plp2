@@ -16,11 +16,11 @@
     </form>
     <form class="col-lg-5 d-flex gap-2" method="POST" action="{{ route('admin.peserta.impor') }}" enctype="multipart/form-data">
       @csrf
-      <input class="form-control" type="file" name="csv" accept=".csv" required aria-label="File CSV jawaban Google Form">
-      <button class="btn btn-outline-primary text-nowrap"><i class="bi bi-upload"></i> Impor CSV</button>
+      <input class="form-control" type="file" name="berkas_impor" accept=".xlsx,.csv" required aria-label="File Excel atau CSV jawaban Google Form">
+      <button class="btn btn-outline-primary text-nowrap"><i class="bi bi-upload"></i> Impor Data</button>
     </form>
   </div>
-  <div class="form-text">Impor CSV: unduh jawaban Google Form (Spreadsheet → File → Download → CSV). Kolom email, NIM, dan nama dikenali otomatis.</div>
+  <div class="form-text">Impor data pendaftar: file <b>Excel (.xlsx)</b> atau <b>CSV</b> dari jawaban Google Form (Spreadsheet → File → Download). Kolom wajib: <b>email</b>, <b>NIM</b>, dan <b>nama</b>; prodi, semester, dan nomor HP/WA opsional. Data yang sudah ada (NIM/email sama) diperbarui, bukan diduplikasi.</div>
 </div>
 <div class="card p-3">
   <div class="table-responsive"><table class="table align-middle">
