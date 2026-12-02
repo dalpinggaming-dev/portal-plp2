@@ -151,23 +151,47 @@
     <div class="card p-3">
       <h2 class="h5 fw-bold">Isi Setiap Sekolah</h2>
       @forelse($sekolah as $s)
-        @php $isi = $anggota[$s->id] ?? collect(); @endphp
-        <details class="border-bottom py-2" @if(old('sekolah_mitra_id') == $s->id) open @endif>
+        @php $isi = $anggota[$s->id] ?? collect(); $staf = $stafSekolah[$s->id] ?? collect(); @endphp
+        <details class="border-bottom py-2" @if(old('sekolah_mitra_id') == $s->id || old('buka') == $s->id || old('sekolah_id') == $s->id) open @endif>
           <summary class="d-flex justify-content-between align-items-center" style="cursor:pointer">
             <span><b>{{ $s->nama }}</b> <span class="badge text-bg-primary">{{ $s->jenjang ?? '?' }}</span>
               <span class="d-block small text-secondary">DPL: {{ $s->dpls->pluck('nama')->join(' & ') ?: 'belum ditetapkan' }}</span></span>
             <span class="badge rounded-pill text-bg-light border">{{ $isi->count() }}{{ $s->kuota ? '/'.$s->kuota : '' }}</span>
           </summary>
-          <ul class="list-unstyled small mt-2 mb-1">
-            @forelse($isi as $a)
-              <li class="d-flex justify-content-between align-items-center py-1">
-                <span>{{ $a->nama }} <span class="text-secondary">· {{ \App\Support\FormatPlp::prodi($a->prodi) }}</span></span>
-                <form method="POST" action="{{ route('admin.pembagian.keluarkan', $a) }}" onsubmit="return confirm('Keluarkan {{ addslashes($a->nama) }} dari {{ addslashes($s->nama) }}?')">@csrf<button class="btn btn-sm btn-link text-danger p-0">Keluarkan</button></form>
-              </li>
-            @empty
-              <li class="text-secondary">Belum ada mahasiswa.</li>
-            @endforelse
-          </ul>
+          @if($isi->isNotEmpty())
+          <form method="POST" action="{{ route('admin.pembagian.pamong') }}" class="mt-2 form-pamong">
+            @csrf
+            <input type="hidden" name="sekolah_id" value="{{ $s->id }}">
+            <div class="d-flex flex-wrap gap-1 align-items-center mb-1">
+              <select class="form-select form-select-sm" style="max-width:250px" name="pembimbing_id" aria-label="Guru Pamong untuk {{ $s->nama }}">
+                <option value="">— Kosongkan Guru Pamong —</option>
+                @foreach($staf as $g)<option value="{{ $g->id }}">{{ $g->nama }} ({{ \App\Models\Pembimbing::PERAN[$g->peran] }}, {{ $g->bimbingan_count }} mhs)</option>@endforeach
+              </select>
+              <button class="btn btn-sm btn-outline-primary">Pasang ke yang dicentang</button>
+            </div>
+            @if($staf->isEmpty())<div class="small text-warning">Belum ada Guru Pamong/Wakasek/Kepsek untuk sekolah ini (tambahkan di menu DPL &amp; Guru Pamong).</div>@endif
+            <ul class="list-unstyled small mb-1">
+              <li class="py-1 border-bottom"><label><input class="form-check-input me-1 pilih-sekolah" type="checkbox"> Pilih semua</label></li>
+              @foreach($isi as $a)
+                <li class="d-flex justify-content-between align-items-center py-1">
+                  <label class="mb-0"><input class="form-check-input me-1 pilih-mhs" type="checkbox" name="ids[]" value="{{ $a->id }}">
+                    {{ $a->nama }} <span class="text-secondary">· {{ \App\Support\FormatPlp::prodi($a->prodi) }}</span>
+                    @if($a->guruPamong)<span class="badge text-bg-info">GP: {{ $a->guruPamong->nama }}</span>@else<span class="badge text-bg-light border">Belum ada GP</span>@endif
+                  </label>
+                  <button type="submit" form="kel{{ $a->id }}" class="btn btn-sm btn-link text-danger p-0">Keluarkan</button>
+                </li>
+              @endforeach
+            </ul>
+          </form>
+          @foreach($isi as $a)
+            <form id="kel{{ $a->id }}" method="POST" action="{{ route('admin.pembagian.keluarkan', $a) }}" onsubmit="return confirm('Keluarkan {{ addslashes($a->nama) }} dari {{ addslashes($s->nama) }}?')">@csrf</form>
+          @endforeach
+          @if($staf->isNotEmpty())
+            <div class="small text-secondary mb-1">Pembimbing sekolah: {{ $staf->map(fn ($g) => $g->nama.' ('.$g->bimbingan_count.')')->join(', ') }}</div>
+          @endif
+          @else
+            <p class="small text-secondary mt-2 mb-1">Belum ada mahasiswa.</p>
+          @endif
           @if($isi->isNotEmpty())<a class="small" href="{{ route('admin.pembagian.cetak', ['sekolah' => $s->id]) }}" target="_blank"><i class="bi bi-printer"></i> Cetak sekolah ini</a>@endif
         </details>
       @empty
@@ -181,6 +205,9 @@
 
 @push('scripts')
 <script>
+document.querySelectorAll('.pilih-sekolah').forEach(cb => cb.addEventListener('change', () => {
+  cb.closest('form').querySelectorAll('.pilih-mhs').forEach(k => k.checked = cb.checked);
+}));
 {
   const semua = document.getElementById('semua');
   if (semua) {

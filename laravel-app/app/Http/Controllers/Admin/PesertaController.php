@@ -93,7 +93,7 @@ class PesertaController extends Controller
             'peserta' => $peserta,
             'sekolah' => SekolahMitra::orderBy('nama')->get(),
             'dpl' => Pembimbing::where('peran', 'dpl')->orderBy('nama')->get(),
-            'pamong' => Pembimbing::where('peran', 'guru_pamong')->with('sekolahMitra')->orderBy('nama')->get(),
+            'pamong' => Pembimbing::whereIn('peran', Pembimbing::PERAN_PEMBIMBING_SEKOLAH)->with('sekolahMitra')->orderBy('nama')->get(),
         ]);
     }
 

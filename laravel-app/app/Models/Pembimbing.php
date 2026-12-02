@@ -19,6 +19,9 @@ class Pembimbing extends Model
         'guru_pamong' => 'Guru Pamong',
     ];
 
+    /** Peran yang boleh membimbing mahasiswa di sekolah (dipilih sebagai Guru Pamong). */
+    public const PERAN_PEMBIMBING_SEKOLAH = ['guru_pamong', 'wakasek', 'kepala_sekolah'];
+
     /** Kenali peran dari teks bebas (isi sel Excel). */
     public static function peranDariTeks(?string $teks): ?string
     {

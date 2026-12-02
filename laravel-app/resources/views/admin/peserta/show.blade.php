@@ -125,10 +125,10 @@ Kata sandi awal: {{ $akun['sandi'] }}</div>
           @foreach($sekolah as $s)<option value="{{ $s->id }}" @selected($peserta->sekolah_mitra_id == $s->id)>{{ $s->nama }}{{ $peserta->sekolah_pilihan && \Illuminate\Support\Str::contains(\Illuminate\Support\Str::lower($peserta->sekolah_pilihan), \Illuminate\Support\Str::lower($s->nama)) ? ' ★ pilihan peserta' : '' }}</option>@endforeach
         </select>
         <div class="small mb-2 p-2 rounded bg-light"><b>DPL</b> (mengikuti sekolah): {{ $peserta->sekolahMitra?->dpls->pluck('nama')->join(' & ') ?: 'belum ditetapkan — atur di menu Sekolah Mitra' }}</div>
-        <label class="form-label small" for="guru_pamong_id">Guru Pamong</label>
+        <label class="form-label small" for="guru_pamong_id">Guru Pamong / Pembimbing sekolah</label>
         <select class="form-select mb-3" id="guru_pamong_id" name="guru_pamong_id">
           <option value="">— Pilih —</option>
-          @foreach($pamong->filter(fn ($g) => ! $peserta->sekolah_mitra_id || ! $g->sekolah_mitra_id || $g->sekolah_mitra_id == $peserta->sekolah_mitra_id) as $g)<option value="{{ $g->id }}" @selected($peserta->guru_pamong_id == $g->id)>{{ $g->nama }}{{ $g->sekolahMitra ? ' — '.$g->sekolahMitra->nama : '' }}</option>@endforeach
+          @foreach($pamong->filter(fn ($g) => ! $peserta->sekolah_mitra_id || ! $g->sekolah_mitra_id || $g->sekolah_mitra_id == $peserta->sekolah_mitra_id) as $g)<option value="{{ $g->id }}" @selected($peserta->guru_pamong_id == $g->id)>{{ $g->nama }} ({{ \App\Models\Pembimbing::PERAN[$g->peran] }}){{ $g->sekolahMitra ? ' — '.$g->sekolahMitra->nama : '' }}</option>@endforeach
         </select>
         <button class="btn btn-primary">Simpan Penempatan</button>
       </form>

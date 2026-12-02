@@ -25,7 +25,7 @@ class RekapController extends Controller
 
         $sekolah = SekolahMitra::with(['dpls', 'pesertas' => fn ($q) => $q->where('status', 'terverifikasi')])
             ->orderByRaw("FIELD(jenjang, 'TK', 'SD', 'SMP', 'SMA', 'SMK') = 0, FIELD(jenjang, 'TK', 'SD', 'SMP', 'SMA', 'SMK')")->orderBy('nama')->get();
-        $staf = Pembimbing::withCount('bimbingan')->with('sekolahMitra')->where('peran', '!=', 'dpl')->get();
+        $staf = Pembimbing::withCount('bimbingan')->with(['sekolahMitra', 'bimbingan' => fn ($q) => $q->orderBy('nama')])->where('peran', '!=', 'dpl')->get();
 
         // ---------- 1. FORM REKAPAN (mahasiswa) ----------
         $lampiran = function (?array $form, string $pola) {
@@ -68,14 +68,15 @@ class RekapController extends Controller
                     'kepala_sekolah' => ($totalSekolah[$p->sekolah_mitra_id] ?? 0).' Mahasiswa',
                     default => $p->bimbingan_count ? $p->bimbingan_count.' Mahasiswa' : ($p->peran === 'wakasek' ? 'Tidak Membimbing' : '0 Mahasiswa'),
                 };
+                $nama = $p->bimbingan->map(fn ($m, $k) => ($k + 1).'. '.$m->nama.' ('.$m->nim.')')->join("\n");
                 $hasil[] = [$i + 1, $p->nama, $p->nip, $p->pangkat_gol, $p->nik, $p->npwp, Pembimbing::PERAN[$p->peran] ?? $p->peran,
-                    strtoupper($p->sekolahMitra->nama ?? '(belum ditetapkan)'), $jumlah];
+                    strtoupper($p->sekolahMitra->nama ?? '(belum ditetapkan)'), $jumlah, $nama];
             }
             return $hasil;
         };
         $totalSekolah = $sekolah->mapWithKeys(fn ($s) => [$s->id => $s->pesertas->count()])->all();
-        $kepalaStaf = ['No', 'Nama Lengkap Serta Gelar', 'NIP', 'PANGKAT/GOL', 'NIK', 'NPWP', 'Kepsek, Wakasek, dan Guru Pamong', 'Lokasi Sekolah Praktik', 'Jumlah Mahasiswa Bimbingan'];
-        $lebarStaf = [5, 36, 22, 26, 20, 20, 22, 36, 18];
+        $kepalaStaf = ['No', 'Nama Lengkap Serta Gelar', 'NIP', 'PANGKAT/GOL', 'NIK', 'NPWP', 'Kepsek, Wakasek, dan Guru Pamong', 'Lokasi Sekolah Praktik', 'Jumlah Mahasiswa Bimbingan', 'Nama Mahasiswa Bimbingan'];
+        $lebarStaf = [5, 36, 22, 26, 20, 20, 22, 36, 18, 44];
 
         $lembar = [
             ['nama' => 'FORM REKAPAN', 'judul' => ['DAFTAR MAHASISWA PRAKTEK PENGENALAN LAPANG II (PLP II)', $fkip, 'UNIVERSITAS KHAIRUN', $periode],

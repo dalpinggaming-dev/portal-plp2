@@ -34,7 +34,9 @@ class PembagianController extends Controller
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('nama', 'like', "%$q%")->orWhere('nim', 'like', "%$q%")))
             ->orderBy('prodi')->orderBy('nama')->get();
         $data['daftarProdi'] = Peserta::where('status', 'terverifikasi')->whereNotNull('prodi')->distinct()->orderBy('prodi')->pluck('prodi');
-        $data['anggota'] = Peserta::where('status', 'terverifikasi')->whereNotNull('sekolah_mitra_id')
+        $data['stafSekolah'] = \App\Models\Pembimbing::whereIn('peran', \App\Models\Pembimbing::PERAN_PEMBIMBING_SEKOLAH)
+            ->withCount('bimbingan')->orderByRaw("FIELD(peran, 'guru_pamong', 'wakasek', 'kepala_sekolah')")->orderBy('nama')->get()->groupBy('sekolah_mitra_id');
+        $data['anggota'] = Peserta::with('guruPamong')->where('status', 'terverifikasi')->whereNotNull('sekolah_mitra_id')
             ->orderBy('nama')->get()->groupBy('sekolah_mitra_id');
 
         if ($rancangan) {
@@ -157,6 +159,28 @@ class PembagianController extends Controller
 
         return back()->with('success', "{$masuk->count()} mahasiswa ditempatkan di {$sekolah->nama}"
             .($pindah ? " ($pindah di antaranya dipindah dari sekolah lama)" : '').'.');
+    }
+
+    /** Pasang Guru Pamong (atau Wakasek/Kepsek) untuk beberapa mahasiswa satu sekolah sekaligus. */
+    public function pasangPamong(Request $request)
+    {
+        $data = $request->validate([
+            'sekolah_id' => ['required', 'exists:sekolah_mitras,id'],
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'exists:pesertas,id'],
+            'pembimbing_id' => ['nullable', 'exists:pembimbings,id'],
+        ], ['ids.required' => 'Centang minimal satu mahasiswa.']);
+
+        $pamong = $data['pembimbing_id'] ? \App\Models\Pembimbing::find($data['pembimbing_id']) : null;
+        if ($pamong && (! in_array($pamong->peran, \App\Models\Pembimbing::PERAN_PEMBIMBING_SEKOLAH, true) || (int) $pamong->sekolah_mitra_id !== (int) $data['sekolah_id'])) {
+            return back()->withErrors(['pembimbing_id' => "{$pamong->nama} bukan pembimbing dari sekolah ini."])->withInput();
+        }
+
+        $n = Peserta::whereIn('id', $data['ids'])->where('sekolah_mitra_id', $data['sekolah_id'])
+            ->update(['guru_pamong_id' => $pamong?->id]);
+
+        return back()->withInput(['buka' => $data['sekolah_id']])
+            ->with('success', $pamong ? "$n mahasiswa dipasangkan dengan {$pamong->nama}." : "Guru Pamong $n mahasiswa dikosongkan.");
     }
 
     public function keluarkan(Peserta $peserta)
