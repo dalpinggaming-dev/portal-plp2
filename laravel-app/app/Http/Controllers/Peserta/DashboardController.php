@@ -55,4 +55,20 @@ class DashboardController extends Controller
 
         return Storage::disk('local')->download($s->path, 'Sertifikat-PLP-II-'.$request->user()->peserta->nim.'.pdf');
     }
+
+    public function unggahFoto(Request $request, \App\Services\FotoPesertaService $foto)
+    {
+        $request->validate(['foto' => ['required', 'image', 'max:5120']], [], ['foto' => 'pas foto']);
+        $foto->simpan($request->user()->peserta, $request->file('foto'));
+
+        return back()->with('success', 'Pas foto berhasil diunggah.');
+    }
+
+    public function foto(Request $request)
+    {
+        $p = $request->user()->peserta;
+        abort_unless($p?->foto_path && Storage::disk('local')->exists($p->foto_path), 404);
+
+        return response()->file(Storage::disk('local')->path($p->foto_path));
+    }
 }

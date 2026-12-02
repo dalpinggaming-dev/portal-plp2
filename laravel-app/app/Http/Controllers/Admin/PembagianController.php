@@ -204,6 +204,15 @@ class PembagianController extends Controller
             'nama_ttd' => ['nullable', 'string', 'max:150'],
             'nip_ttd' => ['nullable', 'string', 'max:30'],
             'logo' => ['nullable', 'image', 'max:2048'],
+            'kop_panitia' => ['nullable', 'string', 'max:150'],
+            'tahun_kegiatan' => ['nullable', 'digits:4'],
+            'ketua_jabatan' => ['nullable', 'string', 'max:60'],
+            'ketua_nama' => ['nullable', 'string', 'max:150'],
+            'ketua_nip' => ['nullable', 'string', 'max:30'],
+            'sekretaris_jabatan' => ['nullable', 'string', 'max:60'],
+            'sekretaris_nama' => ['nullable', 'string', 'max:150'],
+            'sekretaris_nip' => ['nullable', 'string', 'max:30'],
+            'jurnal_baris' => ['nullable', 'integer', 'min:5', 'max:30'],
         ], ['tahun_akademik.regex' => 'Tahun akademik ditulis seperti 2026/2027.']);
 
         if ($request->hasFile('logo')) {

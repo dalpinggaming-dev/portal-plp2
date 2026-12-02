@@ -46,6 +46,8 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#eef5fc;min
       <a class="nav-link {{ request()->routeIs('admin.peserta.*') && ! request()->routeIs('admin.peserta.akun') ? 'active' : '' }}" href="{{ route('admin.peserta.index') }}"><i class="bi bi-people"></i>Peserta</a>
       <a class="nav-link {{ request()->routeIs('admin.peserta.akun') ? 'active' : '' }}" href="{{ route('admin.peserta.akun') }}"><i class="bi bi-person-lock"></i>Akun Peserta</a>
       <a class="nav-link {{ request()->routeIs('admin.pembagian.*') ? 'active' : '' }}" href="{{ route('admin.pembagian.index') }}"><i class="bi bi-diagram-3"></i>Pembagian Lokasi</a>
+      <a class="nav-link {{ request()->routeIs('admin.foto.*') ? 'active' : '' }}" href="{{ route('admin.foto.index') }}"><i class="bi bi-person-square"></i>Pas Foto Peserta</a>
+      <a class="nav-link" href="{{ route('admin.dokumen.index') }}" target="_blank"><i class="bi bi-printer"></i>Dokumen Sekolah</a>
       <a class="nav-link {{ request()->routeIs('admin.berkas.*') ? 'active' : '' }}" href="{{ route('admin.berkas.index') }}"><i class="bi bi-folder2-open"></i>Berkas Peserta</a>
       <a class="nav-link {{ request()->routeIs('admin.sekolah.*') ? 'active' : '' }}" href="{{ route('admin.sekolah.index') }}"><i class="bi bi-building"></i>Sekolah Mitra</a>
       <a class="nav-link {{ request()->routeIs('admin.pembimbing.*') ? 'active' : '' }}" href="{{ route('admin.pembimbing.index') }}"><i class="bi bi-person-badge"></i>DPL &amp; Guru Pamong</a>

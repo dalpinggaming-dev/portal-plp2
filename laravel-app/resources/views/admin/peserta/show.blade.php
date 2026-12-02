@@ -31,9 +31,17 @@ Kata sandi awal: {{ $akun['sandi'] }}</div>
 <div class="row g-4">
   <div class="col-xl-5">
     <div class="card p-4 mb-4">
-      <div class="d-flex justify-content-between align-items-start mb-2">
+      <div class="d-flex gap-3 align-items-start mb-2">
+        <div class="text-center">
+          @if($peserta->foto_path)<img src="{{ route('admin.foto.tampil', $peserta) }}?v={{ md5($peserta->foto_path) }}" alt="Pas foto" style="width:78px;height:102px;object-fit:cover" class="rounded border">
+          @else<div class="rounded border d-grid text-secondary small" style="width:78px;height:102px;place-items:center">Foto</div>@endif
+          <form method="POST" action="{{ route('admin.foto.unggah', $peserta) }}" enctype="multipart/form-data">@csrf
+            <label class="small text-primary mb-0" style="cursor:pointer">{{ $peserta->foto_path ? 'Ganti' : 'Unggah' }}<input type="file" name="foto" accept="image/*" class="d-none" onchange="this.form.submit()"></label></form>
+        </div>
+        <div class="flex-grow-1 d-flex justify-content-between align-items-start">
         <h2 class="h5 fw-bold mb-0">{{ $peserta->nama }}</h2>
         <span class="badge badge-{{ $peserta->status }}">{{ $peserta->statusLabel() }}</span>
+        </div>
       </div>
       <dl class="row small mb-3">
         <dt class="col-5">NIM/NPM</dt><dd class="col-7">{{ $peserta->nim }}</dd>

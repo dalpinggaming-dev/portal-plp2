@@ -12,7 +12,7 @@ class Peserta extends Model
     protected $table = 'pesertas';
 
     protected $fillable = [
-        'user_id', 'nim', 'nama', 'email', 'no_hp', 'prodi', 'semester', 'ipk', 'jenis_kelamin', 'sekolah_pilihan', 'alamat', 'status', 'catatan', 'data_form',
+        'user_id', 'nim', 'nama', 'email', 'no_hp', 'prodi', 'semester', 'ipk', 'jenis_kelamin', 'sekolah_pilihan', 'alamat', 'foto_path', 'status', 'catatan', 'data_form',
         'sekolah_mitra_id', 'dpl_id', 'guru_pamong_id', 'sumber', 'diverifikasi_at',
     ];
 

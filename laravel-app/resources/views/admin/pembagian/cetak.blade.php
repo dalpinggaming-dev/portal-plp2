@@ -52,23 +52,7 @@ table.rekap td.c { text-align: center; }
     </div>
     @if(session('success'))<div class="alert alert-success py-1 mt-2 mb-0 small">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger py-1 mt-2 mb-0 small">{{ $errors->first() }}</div>@endif
-    <form method="POST" action="{{ route('admin.pembagian.pengaturan') }}" enctype="multipart/form-data" class="row g-2 mt-1 collapse {{ $errors->any() || ! $atur['nama_ttd'] ? 'show' : '' }}" id="formAtur">
-      @csrf
-      <div class="col-md-3"><label class="form-label small mb-0">Semester</label>
-        <select class="form-select form-select-sm" name="semester">@foreach(['Ganjil', 'Genap'] as $sm)<option @selected($atur['semester'] === $sm)>{{ $sm }}</option>@endforeach</select></div>
-      <div class="col-md-3"><label class="form-label small mb-0">Tahun akademik</label><input class="form-control form-control-sm" name="tahun_akademik" value="{{ $atur['tahun_akademik'] }}" placeholder="2026/2027"></div>
-      <div class="col-md-3"><label class="form-label small mb-0">Kota</label><input class="form-control form-control-sm" name="kota" value="{{ $atur['kota'] }}"></div>
-      <div class="col-md-3"><label class="form-label small mb-0">Tanggal dokumen</label><input class="form-control form-control-sm" type="date" name="tanggal_dokumen" value="{{ $atur['tanggal_dokumen'] }}"><div class="form-text">Kosong = tanggal hari ini.</div></div>
-      <div class="col-md-4"><label class="form-label small mb-0">Jabatan penanda tangan</label><input class="form-control form-control-sm" name="jabatan_ttd" value="{{ $atur['jabatan_ttd'] }}"></div>
-      <div class="col-md-4"><label class="form-label small mb-0">Nama penanda tangan</label><input class="form-control form-control-sm" name="nama_ttd" value="{{ $atur['nama_ttd'] }}" placeholder="Nama lengkap dan gelar"></div>
-      <div class="col-md-4"><label class="form-label small mb-0">NIP</label><input class="form-control form-control-sm" name="nip_ttd" value="{{ $atur['nip_ttd'] }}"></div>
-      <div class="col-md-6"><label class="form-label small mb-0">Kop baris 1</label><input class="form-control form-control-sm" name="kop_1" value="{{ $atur['kop_1'] }}"></div>
-      <div class="col-md-6"><label class="form-label small mb-0">Kop baris 2</label><input class="form-control form-control-sm" name="kop_2" value="{{ $atur['kop_2'] }}"></div>
-      <div class="col-md-6"><label class="form-label small mb-0">Kop baris 3</label><input class="form-control form-control-sm" name="kop_3" value="{{ $atur['kop_3'] }}"></div>
-      <div class="col-md-6"><label class="form-label small mb-0">Logo kop (PNG/JPG, maks 2 MB)</label><input class="form-control form-control-sm" type="file" name="logo" accept="image/*"></div>
-      <div class="col-12"><label class="form-label small mb-0">Alamat kop</label><input class="form-control form-control-sm" name="kop_alamat" value="{{ $atur['kop_alamat'] }}"></div>
-      <div class="col-12"><button class="btn btn-sm btn-primary">Simpan Pengaturan</button></div>
-    </form>
+    @include('admin.pembagian._pengaturan', ['tampil' => $errors->any() || ! $atur['nama_ttd']])
   </div>
 </div>
 

@@ -2,6 +2,16 @@
 @section('title', 'Profil Peserta')
 @section('content')
 <div class="card p-4" style="max-width:640px">
+  <div class="d-flex gap-3 align-items-center mb-3">
+    @if($peserta->foto_path)<img src="{{ route('peserta.foto') }}?v={{ md5($peserta->foto_path) }}" alt="Pas foto" style="width:90px;height:118px;object-fit:cover" class="rounded border">
+    @else<div class="rounded border d-grid text-secondary small" style="width:90px;height:118px;place-items:center">Belum ada foto</div>@endif
+    <form method="POST" action="{{ route('peserta.foto.unggah') }}" enctype="multipart/form-data">
+      @csrf
+      <div class="small mb-1"><b>Pas foto 3×4</b> latar merah, berjas almamater (JPG/PNG, maks 5 MB).</div>
+      <input class="form-control form-control-sm mb-1" type="file" name="foto" accept="image/*" required>
+      <button class="btn btn-sm btn-primary">{{ $peserta->foto_path ? 'Ganti Foto' : 'Unggah Foto' }}</button>
+    </form>
+  </div>
   <dl class="row">
     <dt class="col-sm-4">Nama</dt><dd class="col-sm-8">{{ $peserta->nama }}</dd>
     <dt class="col-sm-4">NIM/NPM</dt><dd class="col-sm-8">{{ $peserta->nim }}</dd>

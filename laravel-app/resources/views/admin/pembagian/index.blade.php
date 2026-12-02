@@ -84,6 +84,10 @@
 @if(! $rancangan)
 <div class="d-flex flex-wrap gap-2 mb-3">
   <a class="btn btn-outline-primary" href="{{ route('admin.pembagian.cetak') }}" target="_blank"><i class="bi bi-printer"></i> Cetak Rekap Pembagian (PDF)</a>
+  @foreach(\App\Http\Controllers\Admin\DokumenController::JENIS as $k => $v)
+    <a class="btn btn-outline-secondary" href="{{ route('admin.dokumen.index', ['jenis' => $k]) }}" target="_blank"><i class="bi bi-file-earmark-text"></i> {{ $v }}</a>
+  @endforeach
+  <a class="btn btn-outline-secondary" href="{{ route('admin.foto.index') }}"><i class="bi bi-person-square"></i> Kelola Pas Foto</a>
 </div>
 
 <div class="row g-4">

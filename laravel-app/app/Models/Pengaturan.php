@@ -26,6 +26,15 @@ class Pengaturan extends Model
         'nama_ttd' => '',
         'nip_ttd' => '',
         'logo_path' => null,
+        'kop_panitia' => 'PANITIA PELAKSANA PENGENALAN LAPANG PERSEKOLAHAN II (PLP-II)',
+        'tahun_kegiatan' => null,
+        'ketua_jabatan' => 'KETUA',
+        'ketua_nama' => '',
+        'ketua_nip' => '',
+        'sekretaris_jabatan' => 'SEKRETARIS',
+        'sekretaris_nama' => '',
+        'sekretaris_nip' => '',
+        'jurnal_baris' => '16',
     ];
 
     public static function semua(): array

@@ -34,6 +34,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('/berkas/{berkas}', [Peserta\BerkasController::class, 'destroy'])->name('berkas.hapus');
         Route::get('/sertifikat', [Peserta\DashboardController::class, 'sertifikat'])->name('sertifikat');
         Route::get('/sertifikat/unduh', [Peserta\DashboardController::class, 'unduhSertifikat'])->name('sertifikat.unduh');
+        Route::post('/foto', [Peserta\DashboardController::class, 'unggahFoto'])->name('foto.unggah');
+        Route::get('/foto', [Peserta\DashboardController::class, 'foto'])->name('foto');
     });
 
     // ===== Admin =====
@@ -63,6 +65,12 @@ Route::middleware('auth')->group(function () {
         Route::post('/pembagian/keluarkan/{peserta}', [Admin\PembagianController::class, 'keluarkan'])->name('pembagian.keluarkan');
         Route::get('/pembagian/cetak', [Admin\PembagianController::class, 'cetak'])->name('pembagian.cetak');
         Route::post('/pembagian/pengaturan', [Admin\PembagianController::class, 'simpanPengaturan'])->name('pembagian.pengaturan');
+        Route::get('/dokumen', [Admin\DokumenController::class, 'index'])->name('dokumen.index');
+        Route::get('/foto', [Admin\FotoController::class, 'index'])->name('foto.index');
+        Route::post('/foto/massal', [Admin\FotoController::class, 'unggahMassal'])->name('foto.massal');
+        Route::post('/foto/{peserta}', [Admin\FotoController::class, 'unggah'])->name('foto.unggah');
+        Route::delete('/foto/{peserta}', [Admin\FotoController::class, 'hapus'])->name('foto.hapus');
+        Route::get('/foto/{peserta}/lihat', [Admin\FotoController::class, 'tampil'])->name('foto.tampil');
         Route::post('/pembagian/batal', [Admin\PembagianController::class, 'batal'])->name('pembagian.batal');
 
         Route::get('/berkas', [Admin\BerkasController::class, 'index'])->name('berkas.index');
