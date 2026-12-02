@@ -7,7 +7,8 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Peserta;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn () => redirect()->route('login'));
+Route::get('/', [\App\Http\Controllers\PortalController::class, 'index'])->name('portal');
+Route::get('/cek-status', [\App\Http\Controllers\PortalController::class, 'cek'])->middleware('throttle:30,1')->name('portal.cek');
 
 // Sinkronisasi otomatis dari Google Form (Apps Script), dilindungi token.
 Route::post('/api/pendaftaran', [PendaftaranController::class, 'store'])
@@ -41,6 +42,8 @@ Route::middleware('auth')->group(function () {
     // ===== Admin =====
     Route::prefix('admin')->name('admin.')->middleware(['role:admin', 'password.changed'])->group(function () {
         Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/konten-portal', [Admin\DashboardController::class, 'kontenPortal'])->name('konten-portal');
+        Route::post('/konten-portal', [Admin\DashboardController::class, 'simpanKontenPortal'])->name('konten-portal.simpan');
 
         Route::get('/peserta', [Admin\PesertaController::class, 'index'])->name('peserta.index');
         Route::get('/peserta/tambah', [Admin\PesertaController::class, 'create'])->name('peserta.create');

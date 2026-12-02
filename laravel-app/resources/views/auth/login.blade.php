@@ -33,7 +33,7 @@ h1{font-size:1.5rem;font-weight:800;color:#143352}
     <button class="btn btn-primary w-100">Masuk</button>
   </form>
   <p class="small text-secondary mt-4 mb-0">Peserta: akun aktif setelah pendaftaran melalui Formulir PLP-II diverifikasi UPT PPL. Lupa kata sandi? Hubungi admin UPT PPL untuk reset.</p>
-  <p class="text-center mt-3 mb-0"><a href="{{ config('plp.portal_url') }}" class="small">← Kembali ke Portal PLP-II</a></p>
+  <p class="text-center mt-3 mb-0"><a href="{{ route('portal') }}" class="small">← Kembali ke Portal PLP-II</a></p>
 </div>
 </body>
 </html>

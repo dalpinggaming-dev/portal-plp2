@@ -24,4 +24,24 @@ class DashboardController extends Controller
             'terbaru' => Peserta::latest()->take(8)->get(),
         ]);
     }
+
+    public function kontenPortal()
+    {
+        return view('admin.konten-portal', ['atur' => \App\Models\Pengaturan::semua()]);
+    }
+
+    public function simpanKontenPortal(\Illuminate\Http\Request $request)
+    {
+        $data = $request->validate([
+            'portal_salam' => ['nullable', 'string', 'max:120'],
+            'portal_form_url' => ['nullable', 'url', 'max:500'],
+            'portal_simplp_url' => ['nullable', 'url', 'max:500'],
+            'portal_jadwal' => ['nullable', 'string', 'max:5000'],
+            'portal_pengumuman' => ['nullable', 'string', 'max:10000'],
+            'portal_dokumen' => ['nullable', 'string', 'max:5000'],
+        ]);
+        \App\Models\Pengaturan::simpan(array_map(fn ($v) => $v ?? '', $data + array_fill_keys(array_keys($data), '')));
+
+        return back()->with('success', 'Konten portal disimpan.');
+    }
 }

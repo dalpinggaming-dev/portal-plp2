@@ -38,6 +38,12 @@ class Pengaturan extends Model
         'hadir_mulai' => null,
         'hadir_selesai' => null,
         'hadir_libur' => '0',
+        'portal_salam' => 'Selamat Datang, Mahasiswa PLP-II',
+        'portal_form_url' => 'https://docs.google.com/forms/d/1N5x41ilJp8b5FLv9Miwn5UVP9AhI8oy2Mfu84Eg-Hd8/viewform',
+        'portal_simplp_url' => '',
+        'portal_jadwal' => '',
+        'portal_pengumuman' => '',
+        'portal_dokumen' => '',
     ];
 
     public static function semua(): array

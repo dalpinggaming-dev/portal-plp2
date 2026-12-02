@@ -31,7 +31,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#eef5fc;min
 <body>
 <nav class="topbar py-2 px-3 d-flex align-items-center gap-2">
   <button class="btn btn-sm btn-outline-light d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-label="Menu"><i class="bi bi-list"></i></button>
-  <a class="brand me-auto" href="{{ config('plp.portal_url') }}">Sistem<b>PLP-II</b></a>
+  <a class="brand me-auto" href="{{ route('portal') }}">Sistem<b>PLP-II</b></a>
   <span class="small d-none d-sm-inline">{{ auth()->user()->name }} · {{ auth()->user()->isAdmin() ? 'Admin' : 'Peserta' }}</span>
   <form method="POST" action="{{ route('logout') }}">@csrf<button class="btn btn-sm btn-light"><i class="bi bi-box-arrow-right"></i> Keluar</button></form>
 </nav>
@@ -49,6 +49,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#eef5fc;min
       <a class="nav-link {{ request()->routeIs('admin.foto.*') ? 'active' : '' }}" href="{{ route('admin.foto.index') }}"><i class="bi bi-person-square"></i>Pas Foto Peserta</a>
       <a class="nav-link" href="{{ route('admin.dokumen.index') }}" target="_blank"><i class="bi bi-printer"></i>Dokumen Sekolah</a>
       <a class="nav-link {{ request()->routeIs('admin.berkas.*') ? 'active' : '' }}" href="{{ route('admin.berkas.index') }}"><i class="bi bi-folder2-open"></i>Berkas Peserta</a>
+      <a class="nav-link {{ request()->routeIs('admin.konten-portal') ? 'active' : '' }}" href="{{ route('admin.konten-portal') }}"><i class="bi bi-window"></i>Konten Portal</a>
       <a class="nav-link {{ request()->routeIs('admin.sekolah.*') ? 'active' : '' }}" href="{{ route('admin.sekolah.index') }}"><i class="bi bi-building"></i>Sekolah Mitra</a>
       <a class="nav-link {{ request()->routeIs('admin.pembimbing.*') ? 'active' : '' }}" href="{{ route('admin.pembimbing.index') }}"><i class="bi bi-person-badge"></i>DPL &amp; Guru Pamong</a>
       <a class="nav-link {{ request()->routeIs('admin.sertifikat-pembimbing.*') ? 'active' : '' }}" href="{{ route('admin.sertifikat-pembimbing.index') }}"><i class="bi bi-award"></i>Sertifikat Pembimbing</a>
