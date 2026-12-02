@@ -10,9 +10,28 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Pembimbing extends Model
 {
     protected $table = 'pembimbings';
-    protected $fillable = ['nama', 'nip', 'peran', 'sekolah_mitra_id', 'no_hp'];
+    protected $fillable = ['nama', 'nip', 'pangkat_gol', 'nik', 'npwp', 'peran', 'sekolah_mitra_id', 'no_hp'];
 
-    public const PERAN = ['dpl' => 'Dosen Pembimbing Lapangan', 'guru_pamong' => 'Guru Pamong'];
+    public const PERAN = [
+        'dpl' => 'Dosen Pembimbing Lapangan',
+        'kepala_sekolah' => 'Kepala Sekolah',
+        'wakasek' => 'Wakasek Kurikulum',
+        'guru_pamong' => 'Guru Pamong',
+    ];
+
+    /** Kenali peran dari teks bebas (isi sel Excel). */
+    public static function peranDariTeks(?string $teks): ?string
+    {
+        $t = mb_strtolower(trim((string) $teks));
+        return match (true) {
+            $t === '' => null,
+            str_contains($t, 'kepala') || str_contains($t, 'kepsek') => 'kepala_sekolah',
+            str_contains($t, 'wakasek') || str_contains($t, 'wakil') || str_contains($t, 'kurikulum') => 'wakasek',
+            str_contains($t, 'pamong') || str_contains($t, 'guru') => 'guru_pamong',
+            str_contains($t, 'dpl') || str_contains($t, 'dosen') => 'dpl',
+            default => null,
+        };
+    }
 
     public function sekolahMitra(): BelongsTo { return $this->belongsTo(SekolahMitra::class); }
     public function sekolahDpl(): BelongsToMany { return $this->belongsToMany(SekolahMitra::class, 'dpl_sekolah')->withTimestamps(); }

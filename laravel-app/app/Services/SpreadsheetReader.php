@@ -23,6 +23,91 @@ class SpreadsheetReader
         };
     }
 
+    /** Semua lembar: [namaLembar => baris[]]. CSV dianggap satu lembar. */
+    public function bacaSemua(string $path, string $ekstensi): array
+    {
+        $ekstensi = strtolower($ekstensi);
+        if ($ekstensi !== 'xlsx') {
+            return ['Data' => $this->bacaCsv($path)];
+        }
+        if (! class_exists(ZipArchive::class)) {
+            throw new RuntimeException('Ekstensi PHP "zip" belum aktif. Aktifkan di Laragon (Menu > PHP > Extensions > zip) atau gunakan file .csv.');
+        }
+        $zip = new ZipArchive();
+        if ($zip->open($path) !== true) {
+            throw new RuntimeException('File Excel tidak dapat dibuka. Pastikan formatnya .xlsx (bukan .xls lama).');
+        }
+        $teks = $this->sharedStrings($zip);
+        $hasil = [];
+        foreach ($this->daftarLembar($zip) as $nama => $lokasi) {
+            $xml = $zip->getFromName($lokasi);
+            if ($xml !== false) {
+                $hasil[$nama] = $this->barisDariSheet($xml, $teks);
+            }
+        }
+        $zip->close();
+
+        return $hasil;
+    }
+
+    private function sharedStrings(ZipArchive $zip): array
+    {
+        $teks = [];
+        if (($xml = $zip->getFromName('xl/sharedStrings.xml')) !== false) {
+            $sst = new SimpleXMLElement($xml);
+            foreach ($sst->si as $si) {
+                $teks[] = $this->ambilTeks($si);
+            }
+        }
+        return $teks;
+    }
+
+    private function daftarLembar(ZipArchive $zip): array
+    {
+        $wb = $zip->getFromName('xl/workbook.xml');
+        $rels = $zip->getFromName('xl/_rels/workbook.xml.rels');
+        if (! $wb || ! $rels) return ['Sheet1' => 'xl/worksheets/sheet1.xml'];
+        $relXml = new SimpleXMLElement($rels);
+        $target = [];
+        foreach ($relXml->Relationship as $r) {
+            $t = ltrim((string) $r['Target'], '/');
+            $target[(string) $r['Id']] = str_starts_with($t, 'xl/') ? $t : 'xl/'.$t;
+        }
+        $wbXml = new SimpleXMLElement($wb);
+        $wbXml->registerXPathNamespace('m', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
+        $hasil = [];
+        foreach ($wbXml->xpath('//m:sheets/m:sheet') ?: [] as $sh) {
+            $rid = (string) $sh->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships')['id'];
+            if (isset($target[$rid])) $hasil[(string) $sh['name']] = $target[$rid];
+        }
+        return $hasil;
+    }
+
+    private function barisDariSheet(string $xml, array $teks): array
+    {
+        $sheet = new SimpleXMLElement($xml);
+        $baris = [];
+        foreach ($sheet->sheetData->row as $row) {
+            $isiBaris = [];
+            foreach ($row->c as $c) {
+                $kolom = $this->indeksKolom(preg_replace('/\d+/', '', (string) $c['r']));
+                $nilai = match ((string) $c['t']) {
+                    's' => $teks[(int) $c->v] ?? '',
+                    'inlineStr' => $this->ambilTeks($c->is),
+                    'b' => ((string) $c->v) === '1' ? 'TRUE' : 'FALSE',
+                    default => (string) $c->v,
+                };
+                $isiBaris[$kolom] = trim($nilai);
+            }
+            if ($isiBaris) {
+                $lengkap = [];
+                for ($i = 0; $i <= max(array_keys($isiBaris)); $i++) $lengkap[] = $isiBaris[$i] ?? '';
+                $baris[] = $lengkap;
+            }
+        }
+        return $baris;
+    }
+
     private function bacaCsv(string $path): array
     {
         $isi = file_get_contents($path);
