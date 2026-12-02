@@ -36,11 +36,20 @@ class DokumenController extends Controller
         // Daftar hadir: rentang tanggal dibagi per bulan, tanpa hari libur mingguan
         $bulanHadir = [];
         if ($jenis === 'hadir') {
-            $mulai = Carbon::parse($request->input('mulai', now()->startOfMonth()->toDateString()));
-            $selesai = Carbon::parse($request->input('selesai', now()->endOfMonth()->toDateString()));
+            // Periode pelaksanaan diingat (tersimpan di pengaturan) agar tidak perlu diisi ulang
+            if ($request->filled('mulai') && $request->filled('selesai')) {
+                Pengaturan::simpan([
+                    'hadir_mulai' => $request->input('mulai'),
+                    'hadir_selesai' => $request->input('selesai'),
+                    'hadir_libur' => implode(',', array_map('intval', (array) $request->input('libur', []))),
+                ]);
+                $atur = Pengaturan::semua();
+            }
+            $mulai = Carbon::parse($atur['hadir_mulai'] ?: now()->startOfMonth()->toDateString());
+            $selesai = Carbon::parse($atur['hadir_selesai'] ?: now()->endOfMonth()->toDateString());
             if ($selesai->lt($mulai)) [$mulai, $selesai] = [$selesai, $mulai];
             if ($mulai->diffInDays($selesai) > 186) $selesai = $mulai->copy()->addDays(186);
-            $libur = array_map('intval', (array) $request->input('libur', [0]));  // 0 = Minggu, 6 = Sabtu
+            $libur = $atur['hadir_libur'] === '' || $atur['hadir_libur'] === null ? [] : array_map('intval', explode(',', $atur['hadir_libur']));  // 0 = Minggu, 6 = Sabtu
             foreach (CarbonPeriod::create($mulai, $selesai) as $hari) {
                 if (in_array($hari->dayOfWeek, $libur, true)) continue;
                 $bulanHadir[$hari->format('Y-m')][] = $hari->day;
@@ -67,6 +76,9 @@ class DokumenController extends Controller
             'logo' => $logo,
             'bulanHadir' => $bulanHadir,
             'kolomProdi' => $kolomProdi,
+            'hadirMulai' => isset($mulai) ? $mulai->toDateString() : null,
+            'hadirSelesai' => isset($selesai) ? $selesai->toDateString() : null,
+            'hadirLibur' => $libur ?? [0],
             'tahunKegiatan' => $atur['tahun_kegiatan'] ?: date('Y', strtotime($atur['tanggal_dokumen'] ?: 'now')),
         ]);
     }

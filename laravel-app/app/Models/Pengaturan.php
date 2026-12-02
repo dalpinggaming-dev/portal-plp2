@@ -35,6 +35,9 @@ class Pengaturan extends Model
         'sekretaris_nama' => '',
         'sekretaris_nip' => '',
         'jurnal_baris' => '16',
+        'hadir_mulai' => null,
+        'hadir_selesai' => null,
+        'hadir_libur' => '0',
     ];
 
     public static function semua(): array

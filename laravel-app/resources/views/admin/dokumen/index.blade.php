@@ -2,7 +2,7 @@
   $F = \App\Support\FormatPlp::class;
   $mendatar = in_array($jenis, ['hadir', 'matriks'], true);
   $namaBulan = [1 => 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-  $libur = array_map('intval', (array) request('libur', [0]));
+  $libur = $hadirLibur;
   $jk = fn ($v) => ['Laki-laki' => 'L', 'Perempuan' => 'P'][$v] ?? '';
 @endphp
 <!DOCTYPE html>
@@ -66,15 +66,15 @@ table.t tr { page-break-inside: avoid; }
           @foreach($semuaSekolah as $o)<option value="{{ $o->id }}" @selected(request('sekolah') == $o->id)>{{ $o->nama }}</option>@endforeach
         </select></div>
       @if($jenis === 'hadir')
-        <div class="col-md-2"><label class="form-label small mb-0">Dari tanggal</label><input class="form-control form-control-sm" type="date" name="mulai" value="{{ request('mulai', now()->startOfMonth()->toDateString()) }}"></div>
-        <div class="col-md-2"><label class="form-label small mb-0">Sampai tanggal</label><input class="form-control form-control-sm" type="date" name="selesai" value="{{ request('selesai', now()->endOfMonth()->toDateString()) }}"></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Dari tanggal</label><input class="form-control form-control-sm" type="date" name="mulai" value="{{ $hadirMulai }}" onchange="this.form.submit()"></div>
+        <div class="col-md-2"><label class="form-label small mb-0">Sampai tanggal</label><input class="form-control form-control-sm" type="date" name="selesai" value="{{ $hadirSelesai }}" onchange="this.form.submit()"></div>
         <div class="col-md-2 small">Lewati hari:
-          <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="libur[]" value="0" id="lMg" @checked(in_array(0, $libur, true))><label class="form-check-label" for="lMg">Minggu</label></div>
-          <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="libur[]" value="6" id="lSb" @checked(in_array(6, $libur, true))><label class="form-check-label" for="lSb">Sabtu</label></div>
+          <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="libur[]" value="0" id="lMg" @checked(in_array(0, $libur, true)) onchange="this.form.submit()"><label class="form-check-label" for="lMg">Minggu</label></div>
+          <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="libur[]" value="6" id="lSb" @checked(in_array(6, $libur, true)) onchange="this.form.submit()"><label class="form-check-label" for="lSb">Sabtu</label></div>
         </div>
       @endif
       <div class="col-12 d-flex flex-wrap gap-2 align-items-center">
-        @if($jenis === 'hadir')<button class="btn btn-sm btn-outline-primary">Terapkan tanggal</button>@endif
+        @if($jenis === 'hadir')<span class="small"><b>Periode:</b> {{ \App\Support\FormatPlp::tanggal($hadirMulai) }} – {{ \App\Support\FormatPlp::tanggal($hadirSelesai) }} · {{ count($bulanHadir) }} bulan ({{ count($bulanHadir) }} lembar per sekolah)</span>@endif
         <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">🖨 Cetak / Simpan PDF</button>
         <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#formAtur">Pengaturan dokumen</button>
         <a class="btn btn-outline-secondary btn-sm" href="{{ route('admin.foto.index') }}">Kelola Pas Foto</a>
