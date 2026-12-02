@@ -45,6 +45,10 @@ class Pengaturan extends Model
         'portal_pengumuman' => '',
         'portal_dokumen' => '',
         'portal_alur_path' => null,
+        'portal_wa' => '0821-8933-9819',
+        'portal_email' => 'uptppl.fkip.unkhair@gmail.com',
+        'portal_laman' => 'bit.ly/uptppl2',
+        'portal_galeri' => '[]',
     ];
 
     public static function semua(): array

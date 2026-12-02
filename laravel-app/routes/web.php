@@ -7,7 +7,9 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Peserta;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [\App\Http\Controllers\PortalController::class, 'index'])->name('portal');
+Route::get('/', [\App\Http\Controllers\PortalController::class, 'beranda'])->name('portal');
+Route::get('/layanan', [\App\Http\Controllers\PortalController::class, 'index'])->name('portal.layanan');
+Route::get('/galeri/{i}', [\App\Http\Controllers\PortalController::class, 'galeri'])->whereNumber('i')->name('portal.galeri');
 Route::get('/alur-pendaftaran', [\App\Http\Controllers\PortalController::class, 'alur'])->name('portal.alur');
 Route::get('/cek-status', [\App\Http\Controllers\PortalController::class, 'cek'])->middleware('throttle:30,1')->name('portal.cek');
 
