@@ -10,7 +10,7 @@
 body { background: #e9eef4; }
 .lembar { width: 210mm; min-height: 297mm; margin: 16px auto; padding: 15mm 18mm; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.12);
   font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #000; }
-.kop { display: flex; align-items: center; justify-content: flex-start; gap: 16px; border-bottom: 3px double #000; padding-bottom: 6px; }
+.kop { display: flex; align-items: center; justify-content: flex-start; gap: 34px; border-bottom: 3px double #000; padding-bottom: 6px; }
 .kop img, .kop .logo-kosong { width: 82px; height: 82px; object-fit: contain; flex: none; }
 .kop .logo-kosong { border: 1px dashed #aaa; font: 8pt sans-serif; color: #999; display: grid; place-items: center; text-align: center; }
 .kop .teks { flex: 0 1 auto; padding-right: 8px; text-align: center; font-family: Calibri, "Segoe UI", Arial, sans-serif; line-height: 1.2; }
