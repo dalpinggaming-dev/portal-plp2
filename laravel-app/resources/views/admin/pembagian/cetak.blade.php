@@ -10,10 +10,10 @@
 body { background: #e9eef4; }
 .lembar { width: 210mm; min-height: 297mm; margin: 16px auto; padding: 15mm 18mm; background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,.12);
   font-family: "Times New Roman", Times, serif; font-size: 11pt; color: #000; }
-.kop { display: flex; align-items: center; gap: 14px; border-bottom: 3px double #000; padding-bottom: 6px; }
+.kop { display: flex; align-items: center; justify-content: flex-start; gap: 16px; border-bottom: 3px double #000; padding-bottom: 6px; }
 .kop img, .kop .logo-kosong { width: 82px; height: 82px; object-fit: contain; flex: none; }
 .kop .logo-kosong { border: 1px dashed #aaa; font: 8pt sans-serif; color: #999; display: grid; place-items: center; text-align: center; }
-.kop .teks { flex: 1; text-align: center; font-family: Calibri, "Segoe UI", Arial, sans-serif; line-height: 1.2; }
+.kop .teks { flex: 0 1 auto; padding-right: 8px; text-align: center; font-family: Calibri, "Segoe UI", Arial, sans-serif; line-height: 1.2; }
 .kop .k1 { font-size: 12pt; letter-spacing: .3px; }
 .kop .k2 { font-size: 15pt; font-weight: 700; }
 .kop .k3, .kop .k4 { font-size: 11pt; }
@@ -40,7 +40,7 @@ table.rekap td.c { text-align: center; }
 <div class="atur no-print">
   <div class="card p-3 mb-2">
     <div class="d-flex flex-wrap align-items-center gap-2">
-      <div class="flex-grow-1"><b>Rekap Pembagian Lokasi</b> · {{ $sekolah->count() }} sekolah. Klik <b>Cetak / Simpan PDF</b>, lalu pilih printer <b>"Simpan sebagai PDF"</b>, ukuran <b>A4</b>, dan matikan <b>Header &amp; footer</b>.</div>
+      <div class="flex-grow-1"><b>Rekap Pembagian Lokasi</b> · {{ $sekolah->count() }} sekolah · <b>{{ $sekolah->sum(fn ($x) => $x->pesertas->count()) }} peserta</b>. Klik <b>Cetak / Simpan PDF</b>, lalu pilih printer <b>"Simpan sebagai PDF"</b>, ukuran <b>A4</b>, dan matikan <b>Header &amp; footer</b>.</div>
       <form method="GET" class="d-flex gap-2">
         <select class="form-select form-select-sm" name="sekolah" onchange="this.form.submit()">
           <option value="">Semua sekolah yang berisi peserta</option>
@@ -92,6 +92,7 @@ table.rekap td.c { text-align: center; }
     <tr><td>DOSEN PEMBIMBING</td><td>:</td><td>
       @forelse($s->dpls as $d)<div>{{ $d->nama }}</div>@empty<div>-</div>@endforelse
     </td></tr>
+    <tr><td>JUMLAH PESERTA</td><td>:</td><td>{{ $s->pesertas->count() }} orang</td></tr>
   </table>
 
   <table class="rekap">
