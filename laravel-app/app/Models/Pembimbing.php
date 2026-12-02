@@ -35,5 +35,7 @@ class Pembimbing extends Model
 
     public function sekolahMitra(): BelongsTo { return $this->belongsTo(SekolahMitra::class); }
     public function sekolahDpl(): BelongsToMany { return $this->belongsToMany(SekolahMitra::class, 'dpl_sekolah')->withTimestamps(); }
+    /** Mahasiswa yang dibimbing sebagai Guru Pamong. */
+    public function bimbingan(): \Illuminate\Database\Eloquent\Relations\HasMany { return $this->hasMany(Peserta::class, 'guru_pamong_id'); }
     public function sertifikat(): HasOne { return $this->hasOne(SertifikatPembimbing::class); }
 }

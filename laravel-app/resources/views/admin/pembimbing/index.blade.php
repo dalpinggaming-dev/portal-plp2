@@ -7,6 +7,7 @@
 <div class="mb-3 d-flex flex-wrap gap-2">
   <a class="btn btn-outline-primary" href="{{ route('admin.sertifikat-pembimbing.index') }}"><i class="bi bi-award"></i> Sertifikat DPL &amp; Guru Pamong</a>
   <a class="btn btn-outline-success" href="{{ route('admin.pembimbing.ekspor', request()->only('peran')) }}"><i class="bi bi-file-earmark-excel"></i> Ekspor ke Excel</a>
+  <a class="btn btn-success" href="{{ route('admin.rekap.biodata') }}"><i class="bi bi-file-earmark-spreadsheet"></i> Unduh Rekapan Biodata (Excel)</a>
 </div>
 <div class="card p-4 mb-4">
   <h2 class="h6 fw-bold mb-1">Impor dari Excel (banyak sekaligus)</h2>

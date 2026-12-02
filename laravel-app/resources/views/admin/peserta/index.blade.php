@@ -4,7 +4,10 @@
 @if(session('gagal_impor'))
   <div class="alert alert-warning"><b>Baris yang tidak diimpor:</b><ul class="mb-0">@foreach(session('gagal_impor') as $g)<li>{{ $g }}</li>@endforeach</ul></div>
 @endif
-<div class="d-flex justify-content-end mb-2"><a class="btn btn-primary" href="{{ route('admin.peserta.create') }}"><i class="bi bi-person-plus"></i> Tambah Peserta Manual</a></div>
+<div class="d-flex justify-content-end flex-wrap gap-2 mb-2">
+  <a class="btn btn-outline-success" href="{{ route('admin.rekap.biodata') }}" title="Mahasiswa, DPL, Kepsek/Wakasek/Guru Pamong, dan lembar per sekolah"><i class="bi bi-file-earmark-spreadsheet"></i> Unduh Rekapan Biodata (Excel)</a>
+  <a class="btn btn-primary" href="{{ route('admin.peserta.create') }}"><i class="bi bi-person-plus"></i> Tambah Peserta Manual</a>
+</div>
 <div class="card p-3 mb-3">
   <form method="GET" class="row g-2 align-items-end mb-2" id="formFilter">
     <div class="col-md-3"><label class="form-label small mb-0">Cari</label><input class="form-control form-control-sm" name="q" value="{{ request('q') }}" placeholder="Nama, NIM/NPM, atau email"></div>
