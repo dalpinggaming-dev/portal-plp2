@@ -38,6 +38,8 @@ class PortalController extends Controller
             'loginUrl' => route('login'),
             'cekUrl' => route('portal.cek'),
             'simplp' => $atur['portal_simplp_url'] ?: '',
+            'alurUrl' => $atur['portal_alur_path'] && \Illuminate\Support\Facades\Storage::disk('local')->exists($atur['portal_alur_path'])
+                ? route('portal.alur') : asset('img/alur-pendaftaran-plp2.jpg'),
             'jadwal' => $baris($atur['portal_jadwal'], 2),
             'pengumuman' => $baris($atur['portal_pengumuman'], 3),
             'dokumen' => collect($baris($atur['portal_dokumen'], 3))->map(fn ($d) => ['n' => $d[0], 'k' => $d[1], 'u' => $d[2] ?: '#'])->all(),
@@ -46,6 +48,15 @@ class PortalController extends Controller
         ];
 
         return view('portal.index', compact('cfg'));
+    }
+
+    /** Gambar alur pendaftaran yang diunggah admin. */
+    public function alur()
+    {
+        $path = Pengaturan::semua()['portal_alur_path'];
+        abort_unless($path && \Illuminate\Support\Facades\Storage::disk('local')->exists($path), 404);
+
+        return response()->file(\Illuminate\Support\Facades\Storage::disk('local')->path($path), ['Cache-Control' => 'public, max-age=3600']);
     }
 
     /** Cek status pendaftaran berdasarkan NPM (nama disamarkan sebagian). */

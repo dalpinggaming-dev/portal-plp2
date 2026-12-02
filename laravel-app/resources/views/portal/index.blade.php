@@ -162,12 +162,20 @@ th{font-size:13px;color:var(--muted);font-weight:600}
   <div class="ph"><h2>Pendaftaran PLP-II</h2><button class="back" data-go="menu">← Kembali ke Menu</button></div>
   <p class="lead">Pendaftaran dilakukan melalui Formulir Pendaftaran PLP-II (Google Form). Data yang masuk akan diverifikasi oleh UPT PPL sebelum penempatan sekolah mitra.</p>
   <ol class="steps">
-   <li><b>Isi formulir</b>Lengkapi data diri dan program studi pada formulir daring.</li>
-   <li><b>Unggah berkas</b>Unggah dokumen persyaratan sesuai ketentuan UPT PPL.</li>
-   <li><b>Verifikasi</b>UPT PPL memeriksa kelengkapan dan keabsahan data.</li>
-   <li><b>Penempatan</b>Hasil penempatan sekolah mitra diumumkan di portal.</li>
+   <li><b>Unduh berkas pendukung</b>Surat Rekomendasi, Surat Pernyataan, Persyaratan, dan Biodata sesuai program studi.</li>
+   <li><b>Isi formulir online</b>Masuk dengan akun Google, isi data diri sesuai KTM/KRS.</li>
+   <li><b>Unggah 4 berkas</b>KRS, KHS, Pas Foto 3×4 latar merah, dan Surat Rekomendasi.</li>
+   <li><b>Gabung grup WhatsApp</b>Grup peserta dan panitia PLP-II untuk informasi kegiatan.</li>
+   <li><b>Lapor ke TU prodi</b>Serahkan berkas fisik ke TU program studi masing-masing.</li>
+   <li><b>Pantau pengumuman</b>Pembekalan dan penempatan sekolah mitra diumumkan di portal.</li>
   </ol>
-  <div class="row"><a class="cta" id="lnkForm" href="#" target="_blank" rel="noopener">Buka Formulir Pendaftaran</a><a class="cta alt" href="#unduhan">Lihat Dokumen Persyaratan</a></div>
+  <div class="row"><a class="cta" id="lnkForm" href="#" target="_blank" rel="noopener">Buka Formulir Pendaftaran</a><button type="button" class="cta alt" id="btnAlur" style="cursor:pointer;background:none;font:inherit;font-weight:700">Lihat Dokumen Persyaratan</button></div>
+  <figure style="margin:20px 0 0">
+   <button type="button" id="thumbAlur" style="border:0;padding:0;background:none;cursor:zoom-in;display:block;width:100%;max-width:420px" aria-label="Perbesar gambar alur pendaftaran">
+    <img src="{{ $cfg['alurUrl'] }}" alt="Alur Pendaftaran PLP-II: syarat utama, 6 langkah pendaftaran, dan berkas fisik yang dikumpulkan ke TU prodi" style="width:100%;border-radius:14px;box-shadow:0 10px 30px rgba(10,50,100,.25)" loading="lazy">
+   </button>
+   <figcaption class="note">Klik gambar untuk memperbesar. Syarat utama, berkas yang diunggah, dan berkas fisik ke TU prodi.</figcaption>
+  </figure>
   <h3 style="margin:26px 0 8px;font-size:19px">Cek Status Pendaftaran</h3>
   <form id="fCek" class="row" style="align-items:center">
    <div class="field" style="margin:0;flex:1;min-width:220px"><input id="npmCek" type="search" inputmode="numeric" placeholder="Ketik NPM Anda…" aria-label="NPM" required></div>
@@ -212,6 +220,11 @@ th{font-size:13px;color:var(--muted);font-weight:600}
   <div id="annList"></div>
  </div></section>
 </main>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Alur Pendaftaran PLP-II" style="display:none;position:fixed;inset:0;z-index:50;background:rgba(5,20,40,.88);overflow:auto;padding:56px 12px 24px">
+ <button type="button" id="tutupAlur" class="ibtn" style="position:fixed;top:12px;right:12px" aria-label="Tutup">✕ Tutup</button>
+ <a class="ibtn" href="{{ $cfg['alurUrl'] }}" download="Alur-Pendaftaran-PLP-II.jpg" style="position:fixed;top:12px;left:12px;text-decoration:none">⤓ Unduh gambar</a>
+ <img src="{{ $cfg['alurUrl'] }}" alt="Alur Pendaftaran PLP-II" style="display:block;margin:0 auto;max-width:min(1000px,100%);height:auto;border-radius:10px">
+</div>
 
 <script>
 {
@@ -252,6 +265,16 @@ const tbSek=document.getElementById('tbSek'),tbPem=document.getElementById('tbPe
 table(tbSek,CFG.sekolah,'',4);table(tbPem,CFG.pembimbing,'',3);
 document.getElementById('qSek').addEventListener('input',e=>table(tbSek,CFG.sekolah,e.target.value,4));
 document.getElementById('qPem').addEventListener('input',e=>table(tbPem,CFG.pembimbing,e.target.value,3));
+
+/* gambar alur pendaftaran (lightbox) */
+const lb=document.getElementById('lightbox');
+const bukaAlur=()=>{lb.style.display='block';document.body.style.overflow='hidden';document.getElementById('tutupAlur').focus();};
+const tutupAlur=()=>{lb.style.display='none';document.body.style.overflow='';};
+document.getElementById('btnAlur').addEventListener('click',bukaAlur);
+document.getElementById('thumbAlur').addEventListener('click',bukaAlur);
+document.getElementById('tutupAlur').addEventListener('click',tutupAlur);
+lb.addEventListener('click',e=>{if(e.target===lb)tutupAlur();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.style.display==='block')tutupAlur();});
 
 /* cek status pendaftaran */
 document.getElementById('fCek').addEventListener('submit',async e=>{

@@ -39,8 +39,16 @@ class DashboardController extends Controller
             'portal_jadwal' => ['nullable', 'string', 'max:5000'],
             'portal_pengumuman' => ['nullable', 'string', 'max:10000'],
             'portal_dokumen' => ['nullable', 'string', 'max:5000'],
+            'alur' => ['nullable', 'image', 'max:5120'],
         ]);
-        \App\Models\Pengaturan::simpan(array_map(fn ($v) => $v ?? '', $data + array_fill_keys(array_keys($data), '')));
+        unset($data['alur']);
+        $data = array_map(fn ($v) => $v ?? '', $data);
+        if ($request->hasFile('alur')) {
+            $lama = \App\Models\Pengaturan::semua()['portal_alur_path'];
+            if ($lama) \Illuminate\Support\Facades\Storage::disk('local')->delete($lama);
+            $data['portal_alur_path'] = $request->file('alur')->store('portal', 'local');
+        }
+        \App\Models\Pengaturan::simpan($data);
 
         return back()->with('success', 'Konten portal disimpan.');
     }

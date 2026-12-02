@@ -44,6 +44,7 @@ class Pengaturan extends Model
         'portal_jadwal' => '',
         'portal_pengumuman' => '',
         'portal_dokumen' => '',
+        'portal_alur_path' => null,
     ];
 
     public static function semua(): array
