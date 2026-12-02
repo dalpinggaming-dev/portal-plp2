@@ -21,10 +21,16 @@ class PembimbingController extends Controller
         ];
     }
 
-    public function index()
+    public function index(\Illuminate\Http\Request $request)
     {
+        $cari = trim((string) $request->input('q'));
         return view('admin.pembimbing.index', [
-            'daftar' => Pembimbing::with('sekolahMitra')->orderBy('peran')->orderBy('nama')->get(),
+            'daftar' => Pembimbing::with(['sekolahMitra', 'sekolahDpl'])
+                ->when(in_array($request->peran, array_keys(Pembimbing::PERAN), true), fn ($q) => $q->where('peran', $request->peran))
+                ->when($request->filled('sekolah'), fn ($q) => $q->where(fn ($x) => $x->where('sekolah_mitra_id', $request->sekolah)
+                    ->orWhereHas('sekolahDpl', fn ($y) => $y->where('sekolah_mitras.id', $request->sekolah))))
+                ->when($cari !== '', fn ($q) => $q->where(fn ($x) => $x->where('nama', 'like', "%$cari%")->orWhere('nip', 'like', "%$cari%")))
+                ->orderBy('peran')->orderBy('nama')->get(),
             'sekolah' => SekolahMitra::orderBy('nama')->get(),
         ]);
     }

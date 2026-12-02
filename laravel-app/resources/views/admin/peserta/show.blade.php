@@ -53,7 +53,7 @@ Kata sandi awal: {{ $akun['sandi'] }}</div>
         <dt class="col-5">IPK</dt><dd class="col-7">{{ $peserta->ipk ? str_replace('.', ',', $peserta->ipk) : '—' }}</dd>
         @if($peserta->alamat)<dt class="col-5">Alamat</dt><dd class="col-7">{{ $peserta->alamat }}</dd>@endif
         <dt class="col-5">Sekolah pilihan</dt><dd class="col-7">{{ $peserta->sekolah_pilihan ?? '—' }}</dd>
-        <dt class="col-5">Sumber data</dt><dd class="col-7">{{ ['csv' => 'Impor CSV', 'excel' => 'Impor Excel'][$peserta->sumber] ?? 'Google Form' }}</dd>
+        <dt class="col-5">Sumber data</dt><dd class="col-7">{{ ['csv' => 'Impor CSV', 'excel' => 'Impor Excel', 'manual' => 'Input manual admin'][$peserta->sumber] ?? 'Google Form' }}</dd>
         <dt class="col-5">Login terakhir</dt><dd class="col-7">{{ $peserta->user?->last_login_at?->format('d/m/Y H:i') ?? 'Belum pernah' }}</dd>
         @if($peserta->catatan)<dt class="col-5">Catatan</dt><dd class="col-7">{{ $peserta->catatan }}</dd>@endif
       </dl>

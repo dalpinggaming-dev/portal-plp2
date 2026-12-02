@@ -19,11 +19,70 @@ class PesertaController extends Controller
         $q = trim((string) $request->input('q'));
         $daftar = Peserta::with('sekolahMitra')
             ->when($request->filled('status'), fn ($w) => $w->where('status', $request->status))
+            ->when($request->filled('prodi'), fn ($w) => $w->where('prodi', $request->prodi))
+            ->when($request->filled('jk'), fn ($w) => $w->where('jenis_kelamin', $request->jk))
+            ->when($request->input('sekolah') === 'belum', fn ($w) => $w->whereNull('sekolah_mitra_id'))
+            ->when(ctype_digit((string) $request->input('sekolah')), fn ($w) => $w->where('sekolah_mitra_id', $request->sekolah))
+            ->when($request->filled('semester'), fn ($w) => $w->where('semester', $request->semester))
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('nama', 'like', "%$q%")
-                ->orWhere('nim', 'like', "%$q%")->orWhere('email', 'like', "%$q%")->orWhere('prodi', 'like', "%$q%")))
-            ->latest()->paginate(25)->withQueryString();
+                ->orWhere('nim', 'like', "%$q%")->orWhere('email', 'like', "%$q%")))
+            ->orderBy($request->input('urut') === 'nama' ? 'nama' : 'created_at', $request->input('urut') === 'nama' ? 'asc' : 'desc')
+            ->paginate((int) $request->input('per', 25) === 100 ? 100 : 25)->withQueryString();
 
-        return view('admin.peserta.index', compact('daftar'));
+        return view('admin.peserta.index', [
+            'daftar' => $daftar,
+            'daftarProdi' => Peserta::whereNotNull('prodi')->where('prodi', '!=', '')->distinct()->orderBy('prodi')->pluck('prodi'),
+            'daftarSemester' => Peserta::whereNotNull('semester')->where('semester', '!=', '')->distinct()->orderByRaw('CAST(semester AS UNSIGNED)')->pluck('semester'),
+            'daftarSekolah' => SekolahMitra::orderBy('nama')->get(['id', 'nama']),
+        ]);
+    }
+
+    public function create()
+    {
+        return view('admin.peserta.create', [
+            'daftarProdi' => array_values(array_unique(array_merge(self::PRODI_FKIP,
+                Peserta::whereNotNull('prodi')->distinct()->pluck('prodi')->all()))),
+        ]);
+    }
+
+    public const PRODI_FKIP = [
+        'Pendidikan Biologi', 'Pendidikan Fisika', 'Pendidikan Kimia', 'Pendidikan Matematika', 'Pendidikan IPA (S-1)',
+        'Pendidikan Geografi', 'Pendidikan Bahasa Inggris', 'Pendidikan Bahasa dan Sastra Indonesia',
+        'Pendidikan Pancasila dan Kewarganegaraan (PPKn)', 'Pendidikan Guru Sekolah Dasar (PGSD)', 'Pendidikan Guru PAUD (PG-PAUD)',
+    ];
+
+    public function store(Request $request, AkunPesertaService $akun)
+    {
+        $data = $request->validate([
+            'nama' => ['required', 'string', 'max:150'],
+            'nim' => ['required', 'string', 'max:30', 'unique:pesertas,nim'],
+            'email' => ['required', 'email', 'max:150', 'unique:pesertas,email', 'unique:users,email'],
+            'jenis_kelamin' => ['nullable', \Illuminate\Validation\Rule::in(Peserta::JENIS_KELAMIN)],
+            'prodi' => ['required', 'string', 'max:150'],
+            'semester' => ['nullable', 'integer', 'min:1', 'max:14'],
+            'ipk' => ['nullable', 'regex:/^[0-4]([.,][0-9]{1,2})?$/'],
+            'no_hp' => ['nullable', 'string', 'max:30'],
+            'alamat' => ['nullable', 'string', 'max:500'],
+            'sekolah_pilihan' => ['nullable', 'string', 'max:255'],
+            'catatan' => ['nullable', 'string', 'max:500'],
+        ], [
+            'nim.unique' => 'NIM/NPM ini sudah terdaftar.',
+            'email.unique' => 'Email ini sudah dipakai peserta atau akun lain.',
+            'ipk.regex' => 'IPK harus berupa angka 0,00 sampai 4,00 (contoh 3,45).',
+        ], ['nim' => 'NIM/NPM', 'ipk' => 'IPK', 'prodi' => 'program studi']);
+
+        $data['email'] = strtolower($data['email']);
+        $data['ipk'] = PendaftaranService::ipk($data['ipk'] ?? null);
+        $peserta = Peserta::create($data + ['status' => 'menunggu', 'sumber' => 'manual']);
+
+        if ($request->boolean('langsung_verifikasi')) {
+            $sandi = $akun->aktifkan($peserta);
+            return redirect()->route('admin.peserta.show', $peserta)
+                ->with('akun', ['email' => $peserta->email, 'sandi' => $sandi, 'nama' => $peserta->nama])
+                ->with('success', 'Peserta ditambahkan, diverifikasi, dan akunnya dibuat.');
+        }
+
+        return redirect()->route('admin.peserta.show', $peserta)->with('success', 'Peserta ditambahkan dengan status Menunggu Verifikasi.');
     }
 
     public function show(Peserta $peserta)

@@ -4,17 +4,31 @@
 @if(session('gagal_impor'))
   <div class="alert alert-warning"><b>Baris yang tidak diimpor:</b><ul class="mb-0">@foreach(session('gagal_impor') as $g)<li>{{ $g }}</li>@endforeach</ul></div>
 @endif
+<div class="d-flex justify-content-end mb-2"><a class="btn btn-primary" href="{{ route('admin.peserta.create') }}"><i class="bi bi-person-plus"></i> Tambah Peserta Manual</a></div>
 <div class="card p-3 mb-3">
+  <form method="GET" class="row g-2 align-items-end mb-2" id="formFilter">
+    <div class="col-md-3"><label class="form-label small mb-0">Cari</label><input class="form-control form-control-sm" name="q" value="{{ request('q') }}" placeholder="Nama, NIM/NPM, atau email"></div>
+    <div class="col-md-3"><label class="form-label small mb-0">Program studi</label>
+      <select class="form-select form-select-sm" name="prodi" onchange="this.form.submit()"><option value="">Semua prodi</option>@foreach($daftarProdi as $pr)<option @selected(request('prodi') === $pr)>{{ $pr }}</option>@endforeach</select></div>
+    <div class="col-md-2"><label class="form-label small mb-0">Status</label>
+      <select class="form-select form-select-sm" name="status" onchange="this.form.submit()"><option value="">Semua status</option>@foreach(\App\Models\Peserta::STATUS as $k => $v)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $v }}</option>@endforeach</select></div>
+    <div class="col-md-2"><label class="form-label small mb-0">Sekolah</label>
+      <select class="form-select form-select-sm" name="sekolah" onchange="this.form.submit()"><option value="">Semua</option><option value="belum" @selected(request('sekolah') === 'belum')>Belum ditempatkan</option>@foreach($daftarSekolah as $sk)<option value="{{ $sk->id }}" @selected(request('sekolah') == $sk->id)>{{ $sk->nama }}</option>@endforeach</select></div>
+    <div class="col-md-1"><label class="form-label small mb-0">L/P</label>
+      <select class="form-select form-select-sm" name="jk" onchange="this.form.submit()"><option value="">Semua</option>@foreach(\App\Models\Peserta::JENIS_KELAMIN as $j)<option @selected(request('jk') === $j)>{{ $j }}</option>@endforeach</select></div>
+    <div class="col-md-1"><label class="form-label small mb-0">Semester</label>
+      <select class="form-select form-select-sm" name="semester" onchange="this.form.submit()"><option value="">Semua</option>@foreach($daftarSemester as $sm)<option @selected(request('semester') == $sm)>{{ $sm }}</option>@endforeach</select></div>
+    <div class="col-12 d-flex flex-wrap gap-2 align-items-center">
+      <select class="form-select form-select-sm" style="max-width:170px" name="urut" onchange="this.form.submit()"><option value="">Urut: terbaru</option><option value="nama" @selected(request('urut') === 'nama')>Urut: nama A–Z</option></select>
+      <select class="form-select form-select-sm" style="max-width:150px" name="per" onchange="this.form.submit()"><option value="25">25 per halaman</option><option value="100" @selected(request('per') == 100)>100 per halaman</option></select>
+      <button class="btn btn-sm btn-primary">Cari</button>
+      @if(request()->hasAny(['q', 'prodi', 'status', 'sekolah', 'jk', 'semester']))<a class="btn btn-sm btn-link" href="{{ route('admin.peserta.index') }}">Hapus filter</a>@endif
+      <span class="small text-secondary ms-auto">Ditemukan <b>{{ $daftar->total() }}</b> peserta</span>
+    </div>
+  </form>
+  <hr class="my-2">
   <div class="row g-2 align-items-end">
-    <form class="col-lg-7 d-flex flex-wrap gap-2" method="GET">
-      <input class="form-control" style="max-width:280px" name="q" value="{{ request('q') }}" placeholder="Cari nama, NIM, email, prodi">
-      <select class="form-select" style="max-width:200px" name="status">
-        <option value="">Semua status</option>
-        @foreach(\App\Models\Peserta::STATUS as $k => $v)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $v }}</option>@endforeach
-      </select>
-      <button class="btn btn-primary">Tampilkan</button>
-    </form>
-    <form class="col-lg-5 d-flex gap-2" method="POST" action="{{ route('admin.peserta.impor') }}" enctype="multipart/form-data">
+    <form class="col-lg-6 d-flex gap-2" method="POST" action="{{ route('admin.peserta.impor') }}" enctype="multipart/form-data">
       @csrf
       <input class="form-control" type="file" name="berkas_impor" accept=".xlsx,.csv" required aria-label="File Excel atau CSV jawaban Google Form">
       <button class="btn btn-outline-primary text-nowrap"><i class="bi bi-upload"></i> Impor Data</button>
