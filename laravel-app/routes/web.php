@@ -87,6 +87,9 @@ Route::middleware('auth')->group(function () {
         Route::get('/pembimbing-sertifikat/{sertifikat}/unduh', [Admin\SertifikatPembimbingController::class, 'download'])->name('sertifikat-pembimbing.unduh');
         Route::delete('/pembimbing-sertifikat/{sertifikat}', [Admin\SertifikatPembimbingController::class, 'destroy'])->name('sertifikat-pembimbing.destroy');
 
+        Route::get('/pembimbing-template', [Admin\PembimbingController::class, 'template'])->name('pembimbing.template');
+        Route::get('/pembimbing-ekspor', [Admin\PembimbingController::class, 'ekspor'])->name('pembimbing.ekspor');
+        Route::post('/pembimbing-impor', [Admin\PembimbingController::class, 'impor'])->name('pembimbing.impor');
         Route::resource('pembimbing', Admin\PembimbingController::class)
             ->only(['index', 'store', 'update', 'destroy']);
     });

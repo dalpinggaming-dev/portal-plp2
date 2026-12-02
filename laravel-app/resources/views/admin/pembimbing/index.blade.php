@@ -1,7 +1,23 @@
 @extends('layouts.app')
 @section('title', 'DPL & Guru Pamong')
 @section('content')
-<div class="mb-3"><a class="btn btn-outline-primary" href="{{ route('admin.sertifikat-pembimbing.index') }}"><i class="bi bi-award"></i> Sertifikat DPL &amp; Guru Pamong</a></div>
+@if(session('gagal_impor'))
+  <div class="alert alert-warning"><b>Catatan impor:</b><ul class="mb-0 small">@foreach(session('gagal_impor') as $g)<li>{{ $g }}</li>@endforeach</ul></div>
+@endif
+<div class="mb-3 d-flex flex-wrap gap-2">
+  <a class="btn btn-outline-primary" href="{{ route('admin.sertifikat-pembimbing.index') }}"><i class="bi bi-award"></i> Sertifikat DPL &amp; Guru Pamong</a>
+  <a class="btn btn-outline-success" href="{{ route('admin.pembimbing.ekspor', request()->only('peran')) }}"><i class="bi bi-file-earmark-excel"></i> Ekspor ke Excel</a>
+</div>
+<div class="card p-4 mb-4">
+  <h2 class="h6 fw-bold mb-1">Impor dari Excel (banyak sekaligus)</h2>
+  <p class="small text-secondary mb-2">1) Unduh template, 2) isi kolom <b>Nama | NIP/NIDN | Peran | Sekolah | HP</b> (Peran: <b>DPL</b> atau <b>Guru Pamong</b>; nama sekolah sama dengan di menu Sekolah Mitra), 3) unggah. DPL otomatis dipasang ke sekolahnya (maks 2 per sekolah). Data dengan NIP sama diperbarui, bukan diduplikasi.</p>
+  <form method="POST" action="{{ route('admin.pembimbing.impor') }}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
+    @csrf
+    <a class="btn btn-outline-secondary" href="{{ route('admin.pembimbing.template') }}"><i class="bi bi-download"></i> Unduh Template Excel</a>
+    <input class="form-control" style="max-width:360px" type="file" name="berkas_impor" accept=".xlsx,.csv" required aria-label="File Excel DPL dan Guru Pamong">
+    <button class="btn btn-primary"><i class="bi bi-upload"></i> Impor</button>
+  </form>
+</div>
 <div class="card p-4 mb-4">
   <h2 class="h6 fw-bold">Tambah Pembimbing</h2>
   <form method="POST" action="{{ route('admin.pembimbing.store') }}" class="row g-2">
