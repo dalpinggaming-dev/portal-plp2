@@ -53,6 +53,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:#eef5fc;min
       <a class="nav-link {{ request()->routeIs('admin.sekolah.*') ? 'active' : '' }}" href="{{ route('admin.sekolah.index') }}"><i class="bi bi-building"></i>Sekolah Mitra</a>
       <a class="nav-link {{ request()->routeIs('admin.pembimbing.*') ? 'active' : '' }}" href="{{ route('admin.pembimbing.index') }}"><i class="bi bi-person-badge"></i>DPL &amp; Guru Pamong</a>
       <a class="nav-link {{ request()->routeIs('admin.sertifikat-pembimbing.*') ? 'active' : '' }}" href="{{ route('admin.sertifikat-pembimbing.index') }}"><i class="bi bi-award"></i>Sertifikat Pembimbing</a>
+      <a class="nav-link {{ request()->routeIs('admin.pemeliharaan*') ? 'active' : '' }}" href="{{ route('admin.pemeliharaan') }}"><i class="bi bi-tools"></i>Pemeliharaan Sistem</a>
     @else
       <a class="nav-link {{ request()->routeIs('peserta.dashboard') ? 'active' : '' }}" href="{{ route('peserta.dashboard') }}"><i class="bi bi-geo-alt"></i>Status &amp; Penempatan</a>
       <a class="nav-link {{ request()->routeIs('peserta.berkas') ? 'active' : '' }}" href="{{ route('peserta.berkas') }}"><i class="bi bi-cloud-upload"></i>Berkas &amp; Logbook</a>

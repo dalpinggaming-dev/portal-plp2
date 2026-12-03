@@ -30,6 +30,7 @@ for %%D in (app bootstrap config database resources routes) do (
 )
 copy /Y "%SRC%\pasang-simplp2.bat" "C:\laragon\www\pasang-simplp2.bat" >nul 2>nul
 copy /Y "%SRC%\perbarui-simplp2.bat" "C:\laragon\www\perbarui-simplp2.bat.baru" >nul 2>nul
+xcopy "%SRC%\infinityfree" "C:\laragon\infinityfree\" /E /I /Y /Q >nul 2>nul
 
 echo [3/3] Memperbarui database dan cache...
 cd /d "%APPDIR%"

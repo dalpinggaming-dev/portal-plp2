@@ -63,3 +63,13 @@ Selama sistem masih di komputer lokal (Laragon), gunakan **Impor CSV**.
 - Kata sandi disimpan dalam bentuk hash; kata sandi awal hanya tampil sekali.
 - Login dibatasi 10 percobaan per menit; endpoint Google Form memakai token rahasia.
 - Jangan unggah file `.env` ke GitHub.
+
+## Uji coba online di InfinityFree
+
+Folder `infinityfree/` (disalin otomatis ke `C:\laragon\infinityfree\` oleh `perbarui-simplp2.bat`):
+
+- `buat-paket-infinityfree.bat` — membuat paket unggah awal (`C:\laragon\paket-infinityfree\htdocs` + `database-simplp2.sql`).
+- `buat-pembaruan-infinityfree.bat` — mengumpulkan hanya file yang berubah sejak paket terakhir beserta `DAFTAR-FILE.txt`.
+- `PANDUAN-INFINITYFREE.html` — panduan langkah demi langkah.
+
+Di hosting tanpa SSH, gunakan menu admin **Pemeliharaan Sistem** (`/admin/pemeliharaan`) untuk membersihkan cache, menjalankan migrasi, dan melihat log kesalahan.

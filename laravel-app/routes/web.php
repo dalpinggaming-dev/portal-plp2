@@ -47,6 +47,10 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [Admin\DashboardController::class, 'index'])->name('dashboard');
         Route::get('/konten-portal', [Admin\DashboardController::class, 'kontenPortal'])->name('konten-portal');
         Route::post('/konten-portal', [Admin\DashboardController::class, 'simpanKontenPortal'])->name('konten-portal.simpan');
+        Route::get('/pemeliharaan', [Admin\PemeliharaanController::class, 'index'])->name('pemeliharaan');
+        Route::post('/pemeliharaan/cache', [Admin\PemeliharaanController::class, 'bersihkanCache'])->name('pemeliharaan.cache');
+        Route::post('/pemeliharaan/migrasi', [Admin\PemeliharaanController::class, 'migrasi'])->name('pemeliharaan.migrasi');
+        Route::post('/pemeliharaan/log', [Admin\PemeliharaanController::class, 'kosongkanLog'])->name('pemeliharaan.log');
 
         Route::get('/peserta', [Admin\PesertaController::class, 'index'])->name('peserta.index');
         Route::get('/peserta/tambah', [Admin\PesertaController::class, 'create'])->name('peserta.create');

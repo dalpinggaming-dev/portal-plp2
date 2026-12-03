@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panduan Unggah Sistem PLP-II ke InfinityFree</title>
+<style>
+  :root{--navy:#0b1838;--navy2:#13284f;--emas:#f0b90b;--abu:#5b6577;--garis:#e3e7ef}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:#1f2633;background:#f5f7fb;line-height:1.6}
+  header{background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff;padding:34px 24px 28px}
+  header .w,main{max-width:920px;margin:0 auto}
+  header small{color:var(--emas);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+  header h1{margin:6px 0 6px;font-size:28px}
+  header p{margin:0;color:#c9d3e8}
+  main{padding:24px}
+  nav.toc{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:16px 22px;margin-bottom:22px}
+  nav.toc ol{margin:6px 0 0;padding-left:20px;columns:2;column-gap:30px}
+  nav.toc a{color:var(--navy2);text-decoration:none}
+  section{background:#fff;border:1px solid var(--garis);border-radius:14px;padding:20px 24px;margin-bottom:18px}
+  h2{margin:0 0 10px;font-size:20px;color:var(--navy);display:flex;align-items:center;gap:10px}
+  h2 .n{background:var(--emas);color:var(--navy);border-radius:50%;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+  h3{font-size:16px;margin:16px 0 6px;color:var(--navy2)}
+  ol.l>li,ul.l>li{margin-bottom:6px}
+  code,kbd{background:#eef1f7;border-radius:5px;padding:1px 6px;font-family:Consolas,monospace;font-size:.92em}
+  kbd{border:1px solid #cfd5e2;background:#fff}
+  pre{background:#0f1a33;color:#e7ecf7;border-radius:10px;padding:12px 14px;overflow:auto;font-size:13.5px}
+  .kotak{border-radius:10px;padding:11px 14px;margin:12px 0;font-size:14.5px}
+  .info{background:#eaf3ff;border-left:4px solid #2f7de1}
+  .awas{background:#fff6e0;border-left:4px solid var(--emas)}
+  .bahaya{background:#ffecec;border-left:4px solid #d63c3c}
+  table{border-collapse:collapse;width:100%;font-size:14.5px;margin:8px 0}
+  th,td{border:1px solid var(--garis);padding:7px 10px;text-align:left;vertical-align:top}
+  th{background:#f0f3f9}
+  .struktur{font-family:Consolas,monospace;font-size:13.5px;background:#f7f9fc;border:1px dashed #c7cfdd;border-radius:10px;padding:10px 14px;white-space:pre}
+  footer{text-align:center;color:var(--abu);font-size:13px;padding:10px 0 34px}
+  @media print{body{background:#fff}section,nav.toc{break-inside:avoid;border-color:#ccc}header{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+  @media(max-width:640px){nav.toc ol{columns:1}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <small>UPT PPL FKIP Universitas Khairun</small>
+  <h1>Panduan Unggah Sistem PLP-II ke InfinityFree</h1>
+  <p>Untuk uji coba online aplikasi <strong>simplp2</strong> (Laravel + MySQL) memakai hosting gratis InfinityFree.</p>
+</div></header>
+
+<main>
+<nav class="toc"><strong>Daftar Isi</strong>
+<ol>
+  <li><a href="#s1">Persiapan di Laragon</a></li>
+  <li><a href="#s2">Membuat akun InfinityFree</a></li>
+  <li><a href="#s3">Membuat database MySQL</a></li>
+  <li><a href="#s4">Membuat paket unggah</a></li>
+  <li><a href="#s5">Mengimpor database</a></li>
+  <li><a href="#s6">Mengunggah file dengan FileZilla</a></li>
+  <li><a href="#s7">Uji coba setelah online</a></li>
+  <li><a href="#s8">Memperbarui tampilan/fitur</a></li>
+  <li><a href="#s9">Keterbatasan InfinityFree</a></li>
+  <li><a href="#s10">Mengatasi masalah umum</a></li>
+</ol></nav>
+
+<div class="kotak bahaya"><strong>Penting:</strong> InfinityFree hanya untuk <strong>uji coba</strong>. Gunakan data contoh, bukan data asli mahasiswa (NIK, NPWP, nomor HP, foto). Untuk pemakaian resmi, gunakan server/subdomain kampus atau hosting berbayar.</div>
+
+<section id="s1">
+  <h2><span class="n">1</span>Persiapan di Laragon</h2>
+  <ol class="l">
+    <li>Buka Laragon, klik <strong>Start All</strong>.</li>
+    <li>Jalankan <code>C:\laragon\perbarui-simplp2.bat</code> seperti biasa. Pembaruan ini menambahkan menu <strong>Pemeliharaan Sistem</strong> dan menyalin skrip InfinityFree ke folder <code>C:\laragon\infinityfree\</code>.</li>
+    <li>Buka <code>http://simplp2.test</code>, login admin, lalu pastikan menu <strong>Pemeliharaan Sistem</strong> muncul di sisi kiri dan seluruh fitur berjalan normal.</li>
+  </ol>
+  <div class="kotak info">Isi folder <code>C:\laragon\infinityfree\</code>:<br>
+  <code>buat-paket-infinityfree.bat</code> (paket awal) · <code>buat-pembaruan-infinityfree.bat</code> (paket pembaruan) · panduan ini.</div>
+</section>
+
+<section id="s2">
+  <h2><span class="n">2</span>Membuat akun InfinityFree</h2>
+  <ol class="l">
+    <li>Buka <strong>infinityfree.com</strong>, klik <strong>Register</strong>, daftar dengan email UPT PPL (mis. <code>uptppl.fkip.unkhair@gmail.com</code>), lalu verifikasi email.</li>
+    <li>Di <strong>Client Area</strong>, klik <strong>Create Account</strong>.</li>
+    <li>Pilih <strong>subdomain gratis</strong>, contoh: <code>plp2fkip</code> dengan akhiran <code>.infinityfreeapp.com</code> (nama bebas, selama masih tersedia).</li>
+    <li>Selesaikan pembuatan akun. Tunggu hingga status akun <strong>Active</strong> (biasanya beberapa menit; domain baru kadang perlu sampai beberapa jam agar bisa dibuka).</li>
+  </ol>
+  <div class="kotak awas">Captcha dan kata sandi diisi sendiri oleh Anda. Simpan kata sandi akun dengan aman.</div>
+</section>
+
+<section id="s3">
+  <h2><span class="n">3</span>Membuat database MySQL</h2>
+  <ol class="l">
+    <li>Client Area → pilih akun hosting → <strong>MySQL Databases</strong>.</li>
+    <li>Isi nama database, misalnya <code>simplp2</code>, lalu klik <strong>Create Database</strong>.</li>
+    <li>Catat empat data berikut (akan ditanyakan oleh skrip pada langkah 4):</li>
+  </ol>
+  <table>
+    <tr><th>Data</th><th>Contoh</th><th>Letak</th></tr>
+    <tr><td>MySQL Host Name</td><td><code>sql123.infinityfree.com</code></td><td>Halaman MySQL Databases</td></tr>
+    <tr><td>MySQL DB Name</td><td><code>if0_12345678_simplp2</code></td><td>Halaman MySQL Databases</td></tr>
+    <tr><td>MySQL User Name</td><td><code>if0_12345678</code></td><td>Halaman MySQL Databases</td></tr>
+    <tr><td>MySQL Password</td><td>(kata sandi akun hosting / vPanel)</td><td>Account Details → Password → <em>Show</em></td></tr>
+  </table>
+  <p>Catat juga <strong>alamat situs</strong> Anda, misalnya <code>https://plp2fkip.infinityfreeapp.com</code>.</p>
+</section>
+
+<section id="s4">
+  <h2><span class="n">4</span>Membuat paket unggah</h2>
+  <ol class="l">
+    <li>Pastikan Laragon masih <strong>Start All</strong>.</li>
+    <li>Klik dua kali <code>C:\laragon\infinityfree\buat-paket-infinityfree.bat</code>.</li>
+    <li>Jawab pertanyaan:
+      <ul>
+        <li><strong>Isi database:</strong> ketik <kbd>1</kbd> (disarankan): struktur tabel, akun admin, pengaturan, dan konten portal, <em>tanpa</em> data mahasiswa/DPL/berkas. Pilih <kbd>2</kbd> hanya bila database Laragon berisi data contoh.</li>
+        <li><strong>Alamat situs, Host, DB Name, User, Password:</strong> isi dari langkah 3. Boleh dikosongkan, lalu isi sendiri di file <code>.env</code> nanti.</li>
+      </ul></li>
+    <li>Tunggu hingga muncul <strong>PAKET SELESAI DIBUAT</strong>. Folder hasil terbuka otomatis:</li>
+  </ol>
+<div class="struktur">C:\laragon\paket-infinityfree\
+├── htdocs\                 ← seluruh ISI folder ini diunggah ke hosting
+│   ├── .htaccess           (mengarahkan situs ke folder public)
+│   ├── .env                (pengaturan hosting: alamat &amp; database)
+│   ├── app\ bootstrap\ config\ database\ public\ resources\ routes\
+│   ├── storage\            (folder kosong siap tulis + logo/galeri)
+│   └── vendor\             (pustaka Laravel, ribuan file)
+├── database-simplp2.sql    ← diimpor lewat phpMyAdmin
+└── sidik-file.txt          (catatan untuk paket pembaruan; jangan dihapus)</div>
+  <div class="kotak awas">Bila data hosting dikosongkan, buka <code>htdocs\.env</code> dengan Notepad dan ganti semua nilai yang berawalan <code>GANTI</code> sebelum diunggah.</div>
+</section>
+
+<section id="s5">
+  <h2><span class="n">5</span>Mengimpor database</h2>
+  <ol class="l">
+    <li>Client Area → akun hosting → <strong>MySQL Databases</strong> → klik <strong>phpMyAdmin</strong> di samping database <code>if0_..._simplp2</code>.</li>
+    <li>Pastikan database tersebut terpilih di panel kiri, lalu buka tab <strong>Import</strong>.</li>
+    <li>Klik <strong>Choose File</strong> → pilih <code>C:\laragon\paket-infinityfree\database-simplp2.sql</code> → klik <strong>Import</strong>/<strong>Go</strong> di bagian bawah.</li>
+    <li>Pastikan muncul pesan berhasil dan daftar tabel (users, pesertas, sekolah_mitras, pembimbings, pengaturans, dan lain-lain) tampil di kiri.</li>
+  </ol>
+</section>
+
+<section id="s6">
+  <h2><span class="n">6</span>Mengunggah file dengan FileZilla</h2>
+  <ol class="l">
+    <li>Unduh dan pasang <strong>FileZilla Client</strong> dari situs resminya, <strong>filezilla-project.org</strong>.</li>
+    <li>Ambil data FTP: Client Area → akun hosting → <strong>FTP Details</strong> (Hostname mis. <code>ftpupload.net</code>, Username <code>if0_12345678</code>, Password = kata sandi vPanel, Port <code>21</code>).</li>
+    <li>Di FileZilla isi kolom <em>Host, Username, Password, Port</em> di bagian atas → klik <strong>Quickconnect</strong>.</li>
+    <li>Aktifkan tampilan file tersembunyi: menu <strong>Server → Force showing hidden files</strong> (agar <code>.htaccess</code> dan <code>.env</code> terlihat).</li>
+    <li>Panel kanan (hosting): buka folder <code>htdocs</code>. Hapus file bawaan seperti <code>index2.html</code>.</li>
+    <li>Panel kiri (komputer): buka <code>C:\laragon\paket-infinityfree\htdocs</code>, tekan <kbd>Ctrl</kbd>+<kbd>A</kbd>, lalu seret ke panel kanan (ke dalam <code>htdocs</code>).</li>
+    <li>Tunggu sampai antrean selesai. Folder <code>vendor</code> berisi ribuan file, jadi proses bisa memakan <strong>30–90 menit</strong> tergantung internet.</li>
+    <li>Setelah selesai, cek tab <strong>Failed transfers</strong> di bawah. Bila ada, klik kanan → <strong>Reset and requeue all</strong> → menu <strong>Transfer → Process Queue</strong>.</li>
+  </ol>
+  <div class="kotak info">Susunan yang benar di hosting: <code>htdocs/.htaccess</code>, <code>htdocs/.env</code>, <code>htdocs/app/</code>, <code>htdocs/public/</code>, <code>htdocs/vendor/</code> dan seterusnya, <strong>bukan</strong> <code>htdocs/htdocs/…</code>.</div>
+</section>
+
+<section id="s7">
+  <h2><span class="n">7</span>Uji coba setelah online</h2>
+  <ol class="l">
+    <li>Buka alamat situs. Halaman beranda PLP-II harus tampil.</li>
+    <li>Klik <strong>Masuk</strong>, login dengan akun admin yang sama seperti di Laragon.</li>
+    <li>Buka menu <strong>Pemeliharaan Sistem</strong>:
+      <ul>
+        <li><strong>Izin Tulis Folder</strong> semuanya harus ✓.</li>
+        <li><strong>Pembaruan Database</strong> harus "sudah mutakhir".</li>
+        <li>Klik <strong>Bersihkan Cache Sekarang</strong> sekali.</li>
+      </ul></li>
+    <li>Coba alur utama dengan data contoh: tambah sekolah mitra, tambah peserta manual / impor Excel, verifikasi, pembagian lokasi, cetak dokumen, dan login sebagai peserta.</li>
+  </ol>
+</section>
+
+<section id="s8">
+  <h2><span class="n">8</span>Memperbarui tampilan/fitur</h2>
+  <h3>A. Perubahan lewat menu admin (langsung di browser)</h3>
+  <p>Kontak, galeri, gambar alur (Konten Portal), pengaturan kop, data peserta, sekolah, DPL, dan Guru Pamong cukup diubah langsung di situs hosting.</p>
+  <h3>B. Perubahan kode/tampilan (dari Laragon)</h3>
+  <ol class="l">
+    <li>Jalankan <code>perbarui-simplp2.bat</code> di Laragon, lalu cek perubahan di <code>http://simplp2.test</code>.</li>
+    <li>Klik dua kali <code>C:\laragon\infinityfree\buat-pembaruan-infinityfree.bat</code>.</li>
+    <li>Skrip membuat folder <code>C:\laragon\paket-infinityfree\pembaruan-TANGGAL-JAM\</code> berisi <strong>hanya file yang berubah</strong> dan <code>DAFTAR-FILE.txt</code> (terbuka otomatis di Notepad).</li>
+    <li>Di FileZilla, seret <strong>isi</strong> folder <code>htdocs</code> pembaruan itu ke <code>htdocs</code> hosting → pilih <strong>Overwrite</strong> + <em>Always use this action</em>.</li>
+    <li>Login admin di hosting → <strong>Pemeliharaan Sistem</strong> → <strong>Bersihkan Cache Sekarang</strong>.</li>
+    <li>Bila <code>DAFTAR-FILE.txt</code> menyebut <em>PEMBARUAN DATABASE</em>: cadangkan database dulu (phpMyAdmin → Export → Go), lalu di Pemeliharaan Sistem centang pernyataan dan klik <strong>Jalankan Pembaruan Database</strong>.</li>
+  </ol>
+  <div class="kotak awas">Jangan mengunggah file <code>.env</code> dari Laragon ke hosting. Skrip pembaruan tidak menyertakannya, jadi pengaturan hosting tetap aman.</div>
+</section>
+
+<section id="s9">
+  <h2><span class="n">9</span>Keterbatasan InfinityFree</h2>
+  <table>
+    <tr><th>Hal</th><th>Dampak dan cara menyiasati</th></tr>
+    <tr><td>Situs tidak dikunjungi ±30 hari</td><td>Akun ditangguhkan karena dianggap tidak aktif. Buka situs secara berkala. Bila terlanjur, klik <em>Reactivate</em> di Client Area (data masih ada selama belum dihapus).</td></tr>
+    <tr><td>Batas pemakaian harian (CPU, hits, dll.)</td><td>Bila terlampaui, situs mati sementara dan aktif lagi otomatis ±24 jam. Cukup untuk uji coba, tidak untuk pendaftaran massal.</td></tr>
+    <tr><td>Sinkronisasi otomatis Google Form</td><td><strong>Kemungkinan besar tidak berfungsi</strong>, karena sistem keamanan InfinityFree memblokir permintaan dari luar browser (termasuk Google Apps Script). Gunakan menu <strong>Impor Excel/CSV</strong> dari hasil Google Form.</td></tr>
+    <tr><td>Tidak ada SSH, <code>php artisan</code>, dan cron</td><td>Sudah digantikan oleh menu <strong>Pemeliharaan Sistem</strong> (bersihkan cache, migrasi, log).</td></tr>
+    <tr><td>Ukuran file</td><td>Unggahan per file dibatasi (umumnya 10 MB di hosting gratis). Batas unggah aplikasi 5 MB per file sudah di bawahnya.</td></tr>
+    <tr><td>Pengiriman email</td><td>Fungsi email dari server gratis sangat terbatas. Gunakan tombol WhatsApp untuk mengirim info akun peserta.</td></tr>
+  </table>
+</section>
+
+<section id="s10">
+  <h2><span class="n">10</span>Mengatasi masalah umum</h2>
+  <table>
+    <tr><th>Gejala</th><th>Penyebab umum</th><th>Solusi</th></tr>
+    <tr><td>Yang tampil daftar folder / halaman bawaan InfinityFree</td><td><code>.htaccess</code> belum terunggah atau <code>index2.html</code> belum dihapus</td><td>Aktifkan <em>Force showing hidden files</em>, unggah ulang <code>.htaccess</code>, hapus <code>index2.html</code>.</td></tr>
+    <tr><td>"500 Server Error"</td><td>Data database di <code>.env</code> salah, file vendor belum lengkap, atau versi PHP terlalu lama</td><td>Periksa <code>.env</code>; ulangi <em>Failed transfers</em>. Untuk melihat pesan rinci, ubah sementara <code>APP_DEBUG=true</code> di <code>.env</code> hosting, lalu kembalikan ke <code>false</code> setelah selesai.</td></tr>
+    <tr><td>Tampilan berantakan / CSS tidak termuat</td><td><code>APP_URL</code> tidak sama dengan alamat situs (http vs https)</td><td>Samakan <code>APP_URL</code> di <code>.env</code> dengan alamat yang tampil di browser, lalu Bersihkan Cache.</td></tr>
+    <tr><td>"419 Page Expired" saat login</td><td>Sesi/cookie lama</td><td>Muat ulang halaman login (<kbd>Ctrl</kbd>+<kbd>F5</kbd>) lalu coba lagi.</td></tr>
+    <tr><td>Impor SQL gagal (collation/syntax)</td><td>Beda versi MySQL Laragon dan hosting</td><td>Buat ulang paket dengan pilihan <kbd>1</kbd>; bila tetap gagal, kirimkan pesan galatnya untuk dianalisis.</td></tr>
+    <tr><td>Perubahan tidak muncul</td><td>Cache lama</td><td>Pemeliharaan Sistem → Bersihkan Cache Sekarang.</td></tr>
+  </table>
+  <p>Bila masalah belum teratasi, salin isi <strong>Log Kesalahan Terakhir</strong> di menu Pemeliharaan Sistem (atau tangkapan layar pesan galat) untuk dianalisis.</p>
+</section>
+</main>
+<footer>Panduan Sistem PLP-II · UPT PPL FKIP Universitas Khairun</footer>
+</body>
+</html>
