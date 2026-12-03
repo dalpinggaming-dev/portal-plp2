@@ -66,7 +66,7 @@ Selama sistem masih di komputer lokal (Laragon), gunakan **Impor CSV**.
 
 ## Uji coba online di InfinityFree
 
-Folder `infinityfree/` (disalin otomatis ke `C:\laragon\infinityfree\` oleh `perbarui-simplp2.bat`):
+Folder `infinityfree/` (disalin otomatis ke `C:\laragon\www\simplp2\infinityfree\` oleh `perbarui-simplp2.bat`):
 
 - `buat-paket-infinityfree.bat` — membuat paket unggah awal (`C:\laragon\paket-infinityfree\htdocs` + `database-simplp2.sql`).
 - `buat-pembaruan-infinityfree.bat` — mengumpulkan hanya file yang berubah sejak paket terakhir beserta `DAFTAR-FILE.txt`.

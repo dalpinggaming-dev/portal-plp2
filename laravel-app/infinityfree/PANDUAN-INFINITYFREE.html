@@ -66,10 +66,10 @@
   <h2><span class="n">1</span>Persiapan di Laragon</h2>
   <ol class="l">
     <li>Buka Laragon, klik <strong>Start All</strong>.</li>
-    <li>Jalankan <code>C:\laragon\perbarui-simplp2.bat</code> seperti biasa. Pembaruan ini menambahkan menu <strong>Pemeliharaan Sistem</strong> dan menyalin skrip InfinityFree ke folder <code>C:\laragon\infinityfree\</code>.</li>
+    <li>Jalankan <code>C:\laragon\perbarui-simplp2.bat</code> seperti biasa. Pembaruan ini menambahkan menu <strong>Pemeliharaan Sistem</strong> dan menyalin skrip InfinityFree ke folder <code>C:\laragon\www\simplp2\infinityfree\</code>.</li>
     <li>Buka <code>http://simplp2.test</code>, login admin, lalu pastikan menu <strong>Pemeliharaan Sistem</strong> muncul di sisi kiri dan seluruh fitur berjalan normal.</li>
   </ol>
-  <div class="kotak info">Isi folder <code>C:\laragon\infinityfree\</code>:<br>
+  <div class="kotak info">Isi folder <code>C:\laragon\www\simplp2\infinityfree\</code>:<br>
   <code>buat-paket-infinityfree.bat</code> (paket awal) · <code>buat-pembaruan-infinityfree.bat</code> (paket pembaruan) · panduan ini.</div>
 </section>
 
@@ -105,7 +105,7 @@
   <h2><span class="n">4</span>Membuat paket unggah</h2>
   <ol class="l">
     <li>Pastikan Laragon masih <strong>Start All</strong>.</li>
-    <li>Klik dua kali <code>C:\laragon\infinityfree\buat-paket-infinityfree.bat</code>.</li>
+    <li>Klik dua kali <code>C:\laragon\www\simplp2\infinityfree\buat-paket-infinityfree.bat</code>.</li>
     <li>Jawab pertanyaan:
       <ul>
         <li><strong>Isi database:</strong> ketik <kbd>1</kbd> (disarankan): struktur tabel, akun admin, pengaturan, dan konten portal, <em>tanpa</em> data mahasiswa/DPL/berkas. Pilih <kbd>2</kbd> hanya bila database Laragon berisi data contoh.</li>
@@ -172,7 +172,7 @@
   <h3>B. Perubahan kode/tampilan (dari Laragon)</h3>
   <ol class="l">
     <li>Jalankan <code>perbarui-simplp2.bat</code> di Laragon, lalu cek perubahan di <code>http://simplp2.test</code>.</li>
-    <li>Klik dua kali <code>C:\laragon\infinityfree\buat-pembaruan-infinityfree.bat</code>.</li>
+    <li>Klik dua kali <code>C:\laragon\www\simplp2\infinityfree\buat-pembaruan-infinityfree.bat</code>.</li>
     <li>Skrip membuat folder <code>C:\laragon\paket-infinityfree\pembaruan-TANGGAL-JAM\</code> berisi <strong>hanya file yang berubah</strong> dan <code>DAFTAR-FILE.txt</code> (terbuka otomatis di Notepad).</li>
     <li>Di FileZilla, seret <strong>isi</strong> folder <code>htdocs</code> pembaruan itu ke <code>htdocs</code> hosting → pilih <strong>Overwrite</strong> + <em>Always use this action</em>.</li>
     <li>Login admin di hosting → <strong>Pemeliharaan Sistem</strong> → <strong>Bersihkan Cache Sekarang</strong>.</li>

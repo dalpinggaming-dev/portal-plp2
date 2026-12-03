@@ -77,7 +77,7 @@ Write-Host ''
 Info '[3/7] Menyalin file aplikasi (vendor berisi ribuan file, mohon tunggu)...'
 if (Test-Path $Htdocs) { Remove-Item $Htdocs -Recurse -Force }
 New-Item -ItemType Directory -Path $Htdocs -Force | Out-Null
-$xd = @("$App\node_modules", "$App\.git", "$App\tests", "$App\storage", "$App\public\storage", "$App\.idea", "$App\.vscode")
+$xd = @("$App\node_modules", "$App\.git", "$App\tests", "$App\storage", "$App\public\storage", "$App\.idea", "$App\.vscode", "$App\infinityfree")
 & robocopy $App $Htdocs /E /XJ /R:1 /W:1 /NFL /NDL /NJH /NJS /NP /XD $xd /XF .env .env.backup .env.production *.log .phpunit.result.cache | Out-Null
 if ($LASTEXITCODE -ge 8) { Gagal "Penyalinan file gagal (kode robocopy $LASTEXITCODE)" }
 
