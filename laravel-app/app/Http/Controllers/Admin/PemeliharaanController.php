@@ -14,7 +14,7 @@ use Throwable;
  */
 class PemeliharaanController extends Controller
 {
-    private const BARIS_LOG = 80;
+    private const BARIS_LOG = 15;
 
     public function index()
     {
@@ -140,8 +140,10 @@ class PemeliharaanController extends Controller
         $isi = stream_get_contents($h);
         fclose($h);
 
-        $baris = preg_split('/\R/', rtrim($isi));
+        // Ambil hanya baris inti tiap galat (tanpa jejak stacktrace yang panjang).
+        $baris = preg_grep('/^\[\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}/', preg_split('/\R/', rtrim($isi)));
+        $baris = array_map(fn ($b) => mb_strimwidth($b, 0, 600, ' …'), array_slice($baris, -self::BARIS_LOG));
 
-        return implode("\n", array_slice($baris, -self::BARIS_LOG));
+        return implode("\n\n", $baris);
     }
 }
