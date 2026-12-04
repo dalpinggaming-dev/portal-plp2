@@ -50,6 +50,7 @@ class Pengaturan extends Model
         'portal_laman' => 'bit.ly/uptppl2',
         'portal_galeri' => '[]',
         'gform_webapp_url' => '',
+        'gsheet_url' => '',
         'gform_token' => '',
         'gform_tarik_terakhir' => null,
         'gform_tarik_hasil' => '',

@@ -40,7 +40,7 @@
     <div class="col-lg-6 d-flex flex-wrap gap-2 align-items-center justify-content-lg-end">
       <form method="POST" action="{{ route('admin.peserta.tarik-gform') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='Menarik data…'">
         @csrf
-        <button class="btn btn-success text-nowrap" @disabled(! $gf['gform_webapp_url'])><i class="bi bi-cloud-download"></i> Tarik dari Google Form</button>
+        <button class="btn btn-success text-nowrap" @disabled(! $gf['gform_webapp_url'] && ! $gf['gsheet_url'])><i class="bi bi-cloud-download"></i> Tarik dari Google Form</button>
       </form>
       <button class="btn btn-outline-secondary btn-sm text-nowrap" type="button" data-bs-toggle="collapse" data-bs-target="#sambunganGform"><i class="bi bi-gear"></i> Sambungan Google Form</button>
     </div>
@@ -48,9 +48,20 @@
   @if($gf['gform_tarik_terakhir'])
     <div class="small text-secondary mt-1"><i class="bi bi-clock-history"></i> Tarik terakhir: {{ \Illuminate\Support\Carbon::parse($gf['gform_tarik_terakhir'])->translatedFormat('d M Y H:i') }} — {{ $gf['gform_tarik_hasil'] }}</div>
   @endif
-  <div class="collapse {{ $gf['gform_webapp_url'] ? '' : 'show' }} mt-2" id="sambunganGform">
+  <div class="collapse {{ ($gf['gform_webapp_url'] || $gf['gsheet_url']) ? '' : 'show' }} mt-2" id="sambunganGform">
     <div class="border rounded p-3 bg-light">
-      <div class="fw-semibold mb-1"><i class="bi bi-link-45deg"></i> Sambungan Google Form (Web App Apps Script)</div>
+      <div class="fw-semibold mb-1"><i class="bi bi-table"></i> Cara 1 — Google Sheets jawaban (untuk hosting InfinityFree)</div>
+      <p class="small text-secondary mb-2">Buka Spreadsheet jawaban Form → <b>Bagikan</b> → Akses umum: <b>Siapa saja yang memiliki link — Pelihat</b> → <b>Salin link</b>, lalu tempel di bawah. Perhatian: siapa pun yang memegang link ini dapat membaca data pendaftar, jadi jangan sebarkan link-nya.</p>
+      <form method="POST" action="{{ route('admin.peserta.gform-atur') }}" class="mb-1">
+        @csrf
+        <div class="input-group input-group-sm">
+          <input class="form-control" type="text" name="gsheet_url" value="{{ old('gsheet_url', $gf['gsheet_url']) }}" placeholder="https://docs.google.com/spreadsheets/d/…/edit?usp=sharing">
+          <button class="btn btn-primary">Simpan</button>
+        </div>
+        <div class="form-text">Bila diisi, tombol <b>Tarik dari Google Form</b> memakai Google Sheets ini. Kosongkan lalu Simpan untuk kembali memakai Web App (Cara 2).</div>
+      </form>
+      <hr class="my-2">
+      <div class="fw-semibold mb-1"><i class="bi bi-link-45deg"></i> Cara 2 — Web App Apps Script (untuk server kampus/berbayar; diblokir di InfinityFree)</div>
       <p class="small text-secondary mb-2">Situs mengambil jawaban Google Form secara aman melalui Web App Apps Script yang dilindungi token. Cocok untuk hosting yang memblokir kiriman otomatis (InfinityFree). Panduan pemasangan: <code>google-apps-script/Kode.gs</code>.</p>
       <div class="row g-2 align-items-end">
         <div class="col-lg-6">

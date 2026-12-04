@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Pengaturan;
 use App\Services\PendaftaranService;
+use App\Services\SpreadsheetReader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
@@ -37,6 +38,16 @@ class GoogleFormController extends Controller
             return back()->with('warning', 'Token baru dibuat. Salin token baru ke Apps Script (FORM_TOKEN), lalu buat ulang deployment Web App.');
         }
 
+        if ($request->has('gsheet_url')) {
+            $url = trim((string) $request->input('gsheet_url'));
+            if ($url !== '' && ! self::idSheet($url)) {
+                return back()->withErrors(['gsheet_url' => 'Link Google Sheets tidak dikenali. Salin link dari tombol Bagikan pada Spreadsheet jawaban (diawali https://docs.google.com/spreadsheets/d/...).'])->withInput();
+            }
+            Pengaturan::simpan(['gsheet_url' => $url]);
+
+            return back()->with('success', $url === '' ? 'Link Google Sheets dihapus.' : 'Link Google Sheets disimpan. Klik "Tarik dari Google Form" untuk mengambil data.');
+        }
+
         $data = $request->validate([
             'gform_webapp_url' => ['required', 'url', 'regex:#^https://script\.google(usercontent)?\.com/#'],
         ], [
@@ -49,10 +60,25 @@ class GoogleFormController extends Controller
         return back()->with('success', 'URL Web App Google Form disimpan. Klik "Tarik dari Google Form" untuk mengambil data.');
     }
 
-    public function tarik(PendaftaranService $layanan)
+    /** Ambil ID spreadsheet (dan gid lembar) dari link Google Sheets. */
+    public static function idSheet(string $url): ?array
+    {
+        if (! preg_match('#docs\.google\.com/spreadsheets/d/([A-Za-z0-9_-]{20,})#', $url, $m)) {
+            return null;
+        }
+        preg_match('#[?&\#]gid=(\d+)#', $url, $g);
+
+        return ['id' => $m[1], 'gid' => $g[1] ?? '0'];
+    }
+
+    public function tarik(PendaftaranService $layanan, SpreadsheetReader $pembaca)
     {
         @set_time_limit(120);
-        $url = trim((string) (Pengaturan::semua()['gform_webapp_url'] ?? ''));
+        $atur = Pengaturan::semua();
+        if (trim((string) ($atur['gsheet_url'] ?? '')) !== '') {
+            return $this->tarikSheet($atur['gsheet_url'], $layanan, $pembaca);
+        }
+        $url = trim((string) ($atur['gform_webapp_url'] ?? ''));
         if ($url === '') {
             return back()->with('warning', 'URL Web App Google Form belum diisi. Buka bagian "Sambungan Google Form" terlebih dahulu.');
         }
@@ -96,5 +122,50 @@ class GoogleFormController extends Controller
         Pengaturan::simpan(['gform_tarik_terakhir' => now()->toDateTimeString(), 'gform_tarik_hasil' => $pesan]);
 
         return back()->with('success', $pesan)->with('gagal_impor', array_slice($hasil['gagal'], 0, 30));
+    }
+
+    /** Tarik jawaban dari Spreadsheet jawaban Form (CSV lewat docs.google.com). */
+    private function tarikSheet(string $link, PendaftaranService $layanan, SpreadsheetReader $pembaca)
+    {
+        $id = self::idSheet($link);
+        if (! $id) {
+            return back()->with('warning', 'Link Google Sheets tidak dikenali. Perbarui di bagian "Sambungan Google Form".');
+        }
+        $csv = "https://docs.google.com/spreadsheets/d/{$id['id']}/export?format=csv&gid={$id['gid']}";
+
+        try {
+            $res = Http::timeout(90)->withHeaders(['Accept' => 'text/csv,*/*'])->get($csv);
+        } catch (Throwable $e) {
+            return back()->with('warning', 'Gagal mengambil Google Sheets: '.$e->getMessage());
+        }
+
+        $isi = $res->body();
+        $jenis = strtolower((string) $res->header('Content-Type'));
+        if (! $res->successful() || str_contains($jenis, 'text/html') || str_starts_with(ltrim($isi), '<')) {
+            return back()->with('warning', 'Google Sheets tidak bisa dibaca (HTTP '.$res->status().'). Pastikan Spreadsheet jawaban dibagikan "Siapa saja yang memiliki link: Pelihat", lalu coba lagi.');
+        }
+
+        $tmp = tempnam(sys_get_temp_dir(), 'gsheet');
+        file_put_contents($tmp, $isi);
+        try {
+            $semua = $pembaca->baca($tmp, 'csv');
+        } catch (Throwable $e) {
+            return back()->with('warning', 'Isi Google Sheets tidak bisa dibaca: '.$e->getMessage());
+        } finally {
+            @unlink($tmp);
+        }
+
+        $h = $layanan->imporTabel($semua, 'google_form');
+        if ($h['kurang']) {
+            return back()->with('warning', 'Kolom wajib tidak ditemukan di Google Sheets: '.str_replace('nim', 'NIM/NPM', implode(', ', $h['kurang']))
+                .'. Judul kolom yang terbaca: '.implode(' | ', $h['judul']).'.');
+        }
+
+        $jumlah = max(0, count($semua) - 1);
+        $pesan = "Tarik Google Sheets selesai: $jumlah baris dibaca, {$h['baru']} pendaftar baru, {$h['diperbarui']} diperbarui"
+            .($h['gagal'] ? ', '.count($h['gagal']).' dilewati.' : '.');
+        Pengaturan::simpan(['gform_tarik_terakhir' => now()->toDateTimeString(), 'gform_tarik_hasil' => $pesan]);
+
+        return back()->with('success', $pesan)->with('gagal_impor', array_slice($h['gagal'], 0, 30));
     }
 }

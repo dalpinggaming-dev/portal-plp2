@@ -118,4 +118,43 @@ class PendaftaranService
         $peserta = Peserta::create($isi + ['status' => 'menunggu', 'sumber' => $sumber]);
         return [$peserta, 'baru'];
     }
+
+    /**
+     * Impor tabel (baris pertama = judul kolom) dari Excel/CSV/Google Sheets.
+     * @return array{baru:int, diperbarui:int, gagal:array, kurang:array, judul:array}
+     */
+    public function imporTabel(array $semua, string $sumber): array
+    {
+        $hasil = ['baru' => 0, 'diperbarui' => 0, 'gagal' => [], 'kurang' => [], 'judul' => []];
+        if (count($semua) < 1) {
+            return $hasil;
+        }
+        $header = array_map(fn ($h) => trim((string) $h), array_shift($semua));
+        $hasil['judul'] = array_values(array_filter($header));
+        $cek = $this->normalisasi(array_fill_keys($header, 'x'));
+        $hasil['kurang'] = array_values(array_diff(['email', 'nim', 'nama'], array_keys(array_filter($cek, fn ($v, $k) => $k !== '_lain', ARRAY_FILTER_USE_BOTH))));
+        if ($hasil['kurang']) {
+            return $hasil;
+        }
+        foreach ($semua as $i => $kolom) {
+            if (count(array_filter($kolom, fn ($v) => $v !== '' && $v !== null)) === 0) {
+                continue;
+            }
+            $kolom = array_pad(array_slice($kolom, 0, count($header)), count($header), '');
+            $baris = [];
+            foreach ($header as $j => $judul) {
+                if ($judul !== '' && ! array_key_exists($judul, $baris)) {
+                    $baris[$judul] = (string) $kolom[$j];
+                }
+            }
+            [$p, $ket] = $this->simpan($this->normalisasi($baris), $sumber);
+            if ($p) {
+                $hasil[$ket]++;
+            } else {
+                $hasil['gagal'][] = 'Baris '.($i + 2).": $ket";
+            }
+        }
+
+        return $hasil;
+    }
 }
