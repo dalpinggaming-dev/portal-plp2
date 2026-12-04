@@ -51,7 +51,7 @@ tailwind.config = { theme: { extend: {
 
 {{-- ===== HERO ===== --}}
 <section class="relative min-h-[88vh] flex items-center overflow-hidden">
-  <img src="{{ asset('img/portal/hero.jpg') }}" alt="Mahasiswa PLP-II FKIP Universitas Khairun bersama guru di sekolah mitra" class="absolute inset-0 h-full w-full object-cover">
+  <img src="{{ asset('img/portal/hero.jpg') }}?v={{ @filemtime(public_path('img/portal/hero.jpg')) }}" alt="Mahasiswa PLP-II FKIP Universitas Khairun bersama dosen dan pimpinan UPT PPL" class="absolute inset-0 h-full w-full object-cover object-[50%_72%]">
   <div class="absolute inset-0 hero-lapis"></div>
   <div class="relative mx-auto max-w-7xl w-full px-4 sm:px-6 pt-28 pb-24">
     <p class="text-emas-400 font-semibold tracking-[.25em] text-xs sm:text-sm" data-aos="fade-up">{{ $data['semester'] }}</p>
