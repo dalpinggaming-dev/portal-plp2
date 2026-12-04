@@ -10,8 +10,8 @@
 <div class="row g-3">
   <div class="col-lg-6">
     <div class="card p-4 h-100">
-      <h2 class="h5 fw-bold"><i class="bi bi-arrow-clockwise text-primary"></i> Bersihkan Cache</h2>
-      <p class="small text-secondary">Lakukan setiap kali selesai mengunggah file pembaruan ke hosting, atau bila tampilan/rute/pengaturan baru belum muncul. Aman: data peserta, akun, dan berkas tidak terhapus.</p>
+      <h2 class="h5 fw-bold"><i class="bi bi-arrow-clockwise text-primary"></i> Bersihkan Cache &amp; Optimalkan</h2>
+      <p class="small text-secondary">Lakukan setiap kali selesai mengunggah file pembaruan atau mengubah file <code>.env</code> di hosting. Cache lama dibersihkan lalu disusun ulang agar halaman terbuka lebih cepat. Aman: data peserta, akun, dan berkas tidak terhapus.</p>
       <form method="POST" action="{{ route('admin.pemeliharaan.cache') }}">
         @csrf
         <button class="btn btn-primary"><i class="bi bi-stars"></i> Bersihkan Cache Sekarang</button>

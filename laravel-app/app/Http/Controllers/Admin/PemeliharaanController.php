@@ -35,8 +35,19 @@ class PemeliharaanController extends Controller
             return back()->with('warning', 'Gagal membersihkan cache: '.$e->getMessage());
         }
 
-        return back()->with('success', 'Cache berhasil dibersihkan. Tampilan, rute, dan konfigurasi terbaru sudah dimuat.')
-            ->with('keluaran', $hasil);
+        // Langsung susun ulang cache konfigurasi, rute, event, dan tampilan agar halaman lebih cepat.
+        try {
+            Artisan::call('optimize');
+            $hasil .= "\n".trim(Artisan::output());
+            Artisan::call('view:cache');
+            $hasil .= "\n".trim(Artisan::output());
+            $pesan = 'Cache dibersihkan dan aplikasi dioptimalkan. Tampilan, rute, dan konfigurasi terbaru sudah dimuat.';
+        } catch (Throwable $e) {
+            @Artisan::call('optimize:clear');
+            $pesan = 'Cache dibersihkan (optimasi dilewati: '.$e->getMessage().').';
+        }
+
+        return back()->with('success', $pesan)->with('keluaran', $hasil);
     }
 
     public function migrasi(Request $request)
@@ -85,6 +96,8 @@ class PemeliharaanController extends Controller
             'Versi server database' => $dbVersi,
             'Zona waktu' => config('app.timezone').' — '.now()->format('d-m-Y H:i'),
             'Batas unggah PHP' => ini_get('upload_max_filesize').' per file, '.ini_get('post_max_size').' per kiriman',
+            'Optimasi (cache konfigurasi & rute)' => is_file(base_path('bootstrap/cache/config.php')) && is_file(base_path('bootstrap/cache/routes-v7.php')) ? 'Aktif ✓' : 'Belum aktif — klik Bersihkan Cache Sekarang',
+            'Penyimpanan sesi / cache' => config('session.driver').' / '.config('cache.default'),
             'Ekstensi zip / gd' => (class_exists(\ZipArchive::class) ? 'zip ✓' : 'zip ✗').' / '.(function_exists('imagecreatetruecolor') ? 'gd ✓' : 'gd ✗'),
         ];
     }
