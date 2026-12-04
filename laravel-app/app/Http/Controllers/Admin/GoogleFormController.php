@@ -113,7 +113,7 @@ class GoogleFormController extends Controller
             return back()->with('warning', 'Google menolak permintaan: '.($json['pesan'] ?? 'tanpa keterangan').' Periksa FORM_TOKEN di Apps Script sama dengan token di halaman ini.');
         }
 
-        $hasil = ['baru' => 0, 'diperbarui' => 0, 'gagal' => []];
+        $hasil = ['baru' => 0, 'diperbarui' => 0, 'dilewati' => 0, 'gagal' => []];
         foreach ((array) ($json['data'] ?? []) as $i => $jawaban) {
             if (! is_array($jawaban)) {
                 continue;
@@ -130,7 +130,8 @@ class GoogleFormController extends Controller
 
         $jumlah = count((array) ($json['data'] ?? []));
         $pesan = "Tarik Google Form selesai: $jumlah jawaban dibaca, {$hasil['baru']} pendaftar baru, {$hasil['diperbarui']} diperbarui"
-            .($hasil['gagal'] ? ', '.count($hasil['gagal']).' dilewati.' : '.');
+            .($hasil['dilewati'] ? ", {$hasil['dilewati']} sudah diverifikasi/ditolak (tidak diubah)" : '')
+            .($hasil['gagal'] ? ', '.count($hasil['gagal']).' tidak lengkap.' : '.');
         Pengaturan::simpan(['gform_tarik_terakhir' => now()->toDateTimeString(), 'gform_tarik_hasil' => $pesan]);
 
         return back()->with('success', $pesan)->with('gagal_impor', array_slice($hasil['gagal'], 0, 30));
@@ -202,6 +203,7 @@ class GoogleFormController extends Controller
 
         $jumlah = max(0, count($semua) - 1);
         $pesan = "Tarik Google Sheets selesai: $jumlah baris diproses, {$h['baru']} pendaftar baru, {$h['diperbarui']} diperbarui"
+            .($h['dilewati'] ? ", {$h['dilewati']} sudah diverifikasi/ditolak (tidak diubah)" : '')
             .($h['gagal'] ? ', '.count($h['gagal']).' tidak lengkap' : '')
             .($dilewati ? ", $dilewati jawaban sebelum ".\Illuminate\Support\Carbon::parse($sejak)->format('d-m-Y').' dilewati' : '').'.';
         Pengaturan::simpan(['gform_tarik_terakhir' => now()->toDateTimeString(), 'gform_tarik_hasil' => $pesan]);

@@ -8,6 +8,16 @@
   <a class="btn btn-outline-success" href="{{ route('admin.rekap.biodata') }}" title="Mahasiswa, DPL, Kepsek/Wakasek/Guru Pamong, dan lembar per sekolah"><i class="bi bi-file-earmark-spreadsheet"></i> Unduh Rekapan Biodata (Excel)</a>
   <a class="btn btn-primary" href="{{ route('admin.peserta.create') }}"><i class="bi bi-person-plus"></i> Tambah Peserta Manual</a>
 </div>
+@if($jumlahDobel > 0 && ! request()->boolean('dobel'))
+  <div class="alert alert-warning d-flex flex-wrap align-items-center gap-2 py-2">
+    <i class="bi bi-exclamation-triangle"></i>
+    <span>Ada <b>{{ $jumlahDobel }}</b> peserta dengan <b>nama yang sama</b> tetapi NPM/email berbeda (kemungkinan salah ketik NPM atau mendaftar dua kali).</span>
+    <a class="btn btn-sm btn-warning ms-auto" href="{{ route('admin.peserta.index', ['dobel' => 1]) }}">Periksa sekarang</a>
+  </div>
+@endif
+@if(request()->boolean('dobel'))
+  <div class="alert alert-info py-2 small mb-2"><i class="bi bi-people"></i> Menampilkan <b>kemungkinan dobel</b> (nama sama). Bandingkan NPM, email, dan waktu daftar; hapus yang salah melalui <b>Detail</b>, lalu perbaiki/hapus barisnya juga di Spreadsheet jawaban agar tidak muncul lagi saat ditarik. <a href="{{ route('admin.peserta.index') }}">Tampilkan semua</a></div>
+@endif
 <div class="card p-3 mb-3">
   <form method="GET" class="row g-2 align-items-end mb-2" id="formFilter">
     <div class="col-md-3"><label class="form-label small mb-0">Cari</label><input class="form-control form-control-sm" name="q" value="{{ request('q') }}" placeholder="Nama, NIM/NPM, atau email"></div>
@@ -22,10 +32,11 @@
     <div class="col-md-1"><label class="form-label small mb-0">Semester</label>
       <select class="form-select form-select-sm" name="semester" onchange="this.form.submit()"><option value="">Semua</option>@foreach($daftarSemester as $sm)<option @selected(request('semester') == $sm)>{{ $sm }}</option>@endforeach</select></div>
     <div class="col-12 d-flex flex-wrap gap-2 align-items-center">
+      <div class="form-check form-check-inline mb-0 me-2"><input class="form-check-input" type="checkbox" name="dobel" value="1" id="fDobel" @checked(request()->boolean('dobel')) onchange="this.form.submit()"><label class="form-check-label small" for="fDobel">Kemungkinan dobel</label></div>
       <select class="form-select form-select-sm" style="max-width:170px" name="urut" onchange="this.form.submit()"><option value="">Urut: terbaru</option><option value="nama" @selected(request('urut') === 'nama')>Urut: nama A–Z</option></select>
       <select class="form-select form-select-sm" style="max-width:150px" name="per" onchange="this.form.submit()"><option value="25">25 per halaman</option><option value="100" @selected(request('per') == 100)>100 per halaman</option></select>
       <button class="btn btn-sm btn-primary">Cari</button>
-      @if(request()->hasAny(['q', 'prodi', 'status', 'sekolah', 'jk', 'semester']))<a class="btn btn-sm btn-link" href="{{ route('admin.peserta.index') }}">Hapus filter</a>@endif
+      @if(request()->hasAny(['q', 'prodi', 'status', 'sekolah', 'jk', 'semester', 'dobel']))<a class="btn btn-sm btn-link" href="{{ route('admin.peserta.index') }}">Hapus filter</a>@endif
       <span class="small text-secondary ms-auto">Ditemukan <b>{{ $daftar->total() }}</b> peserta</span>
     </div>
   </form>
@@ -99,7 +110,7 @@
       </form>
     </div>
   </div>
-  <div class="form-text">Impor data pendaftar: file <b>Excel (.xlsx)</b> atau <b>CSV</b> dari jawaban Google Form (Spreadsheet → File → Download). Kolom wajib: <b>email</b>, <b>NIM/NPM</b>, dan <b>nama</b>. Kolom lain (prodi, nomor kontak, sekolah pilihan, tautan berkas) ikut tersimpan. Data yang sudah ada (NIM/email sama) diperbarui, bukan diduplikasi.</div>
+  <div class="form-text">Impor data pendaftar: file <b>Excel (.xlsx)</b> atau <b>CSV</b> dari jawaban Google Form (Spreadsheet → File → Download). Kolom wajib: <b>email</b>, <b>NIM/NPM</b>, dan <b>nama</b>. Kolom lain (prodi, nomor kontak, sekolah pilihan, tautan berkas) ikut tersimpan. Data yang sudah ada (NIM/email sama) diperbarui, bukan diduplikasi; peserta yang sudah <b>Terverifikasi</b> atau <b>Ditolak</b> tidak diubah.</div>
 </div>
 <form id="formMassal" method="POST" action="{{ route('admin.peserta.verifikasi-massal') }}">@csrf</form>
 <div class="card p-3">

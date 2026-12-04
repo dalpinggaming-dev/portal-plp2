@@ -24,6 +24,7 @@ class PesertaController extends Controller
             ->when($request->input('sekolah') === 'belum', fn ($w) => $w->whereNull('sekolah_mitra_id'))
             ->when(ctype_digit((string) $request->input('sekolah')), fn ($w) => $w->where('sekolah_mitra_id', $request->sekolah))
             ->when($request->filled('semester'), fn ($w) => $w->where('semester', $request->semester))
+            ->when($request->boolean('dobel'), fn ($w) => $w->whereIn(\Illuminate\Support\Facades\DB::raw('LOWER(TRIM(nama))'), self::namaDobel())->orderByRaw('LOWER(TRIM(nama))'))
             ->when($q !== '', fn ($w) => $w->where(fn ($x) => $x->where('nama', 'like', "%$q%")
                 ->orWhere('nim', 'like', "%$q%")->orWhere('email', 'like', "%$q%")))
             ->orderBy($request->input('urut') === 'nama' ? 'nama' : 'created_at', $request->input('urut') === 'nama' ? 'asc' : 'desc')
@@ -34,7 +35,14 @@ class PesertaController extends Controller
             'daftarProdi' => Peserta::whereNotNull('prodi')->where('prodi', '!=', '')->distinct()->orderBy('prodi')->pluck('prodi'),
             'daftarSemester' => Peserta::whereNotNull('semester')->where('semester', '!=', '')->distinct()->orderByRaw('CAST(semester AS UNSIGNED)')->pluck('semester'),
             'daftarSekolah' => SekolahMitra::orderBy('nama')->get(['id', 'nama']),
+            'jumlahDobel' => Peserta::whereIn(\Illuminate\Support\Facades\DB::raw('LOWER(TRIM(nama))'), self::namaDobel())->count(),
         ]);
+    }
+
+    /** Nama (huruf kecil, tanpa spasi tepi) yang dipakai lebih dari satu peserta. */
+    private static function namaDobel()
+    {
+        return Peserta::query()->selectRaw('LOWER(TRIM(nama))')->groupByRaw('LOWER(TRIM(nama))')->havingRaw('COUNT(*) > 1');
     }
 
     public function create()
@@ -240,7 +248,7 @@ class PesertaController extends Controller
                 .'. Judul kolom yang terbaca: '.implode(' | ', array_filter($header)).'.']);
         }
 
-        $hasil = ['baru' => 0, 'diperbarui' => 0, 'gagal' => []];
+        $hasil = ['baru' => 0, 'diperbarui' => 0, 'dilewati' => 0, 'gagal' => []];
         foreach ($semua as $i => $kolom) {
             if (count(array_filter($kolom, fn ($v) => $v !== '')) === 0) {
                 continue;
@@ -261,7 +269,8 @@ class PesertaController extends Controller
         }
 
         $pesan = "Impor selesai: {$hasil['baru']} pendaftar baru, {$hasil['diperbarui']} diperbarui"
-            .($hasil['gagal'] ? ', '.count($hasil['gagal']).' baris dilewati.' : '.');
+            .($hasil['dilewati'] ? ", {$hasil['dilewati']} sudah diverifikasi/ditolak (tidak diubah)" : '')
+            .($hasil['gagal'] ? ', '.count($hasil['gagal']).' baris tidak lengkap.' : '.');
 
         return back()->with('success', $pesan)->with('gagal_impor', array_slice($hasil['gagal'], 0, 30));
     }

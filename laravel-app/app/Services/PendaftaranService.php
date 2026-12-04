@@ -111,6 +111,10 @@ class PendaftaranService
         ], fn ($v) => $v !== null && $v !== '');
 
         if ($peserta) {
+            // Peserta yang sudah diverifikasi/ditolak tidak diubah, agar koreksi admin tidak tertimpa.
+            if (in_array($peserta->status, ['terverifikasi', 'ditolak'], true)) {
+                return [$peserta, 'dilewati'];
+            }
             $peserta->fill($isi)->save();
             return [$peserta, 'diperbarui'];
         }
@@ -121,11 +125,11 @@ class PendaftaranService
 
     /**
      * Impor tabel (baris pertama = judul kolom) dari Excel/CSV/Google Sheets.
-     * @return array{baru:int, diperbarui:int, gagal:array, kurang:array, judul:array}
+     * @return array{baru:int, diperbarui:int, dilewati:int, gagal:array, kurang:array, judul:array}
      */
     public function imporTabel(array $semua, string $sumber): array
     {
-        $hasil = ['baru' => 0, 'diperbarui' => 0, 'gagal' => [], 'kurang' => [], 'judul' => []];
+        $hasil = ['baru' => 0, 'diperbarui' => 0, 'dilewati' => 0, 'gagal' => [], 'kurang' => [], 'judul' => []];
         if (count($semua) < 1) {
             return $hasil;
         }
