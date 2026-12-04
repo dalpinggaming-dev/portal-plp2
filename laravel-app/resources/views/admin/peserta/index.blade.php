@@ -36,6 +36,45 @@
       <input class="form-control" type="file" name="berkas_impor" accept=".xlsx,.csv" required aria-label="File Excel atau CSV jawaban Google Form">
       <button class="btn btn-outline-primary text-nowrap"><i class="bi bi-upload"></i> Impor Data</button>
     </form>
+    @php $gf = \App\Models\Pengaturan::semua(); @endphp
+    <div class="col-lg-6 d-flex flex-wrap gap-2 align-items-center justify-content-lg-end">
+      <form method="POST" action="{{ route('admin.peserta.tarik-gform') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='Menarik data…'">
+        @csrf
+        <button class="btn btn-success text-nowrap" @disabled(! $gf['gform_webapp_url'])><i class="bi bi-cloud-download"></i> Tarik dari Google Form</button>
+      </form>
+      <button class="btn btn-outline-secondary btn-sm text-nowrap" type="button" data-bs-toggle="collapse" data-bs-target="#sambunganGform"><i class="bi bi-gear"></i> Sambungan Google Form</button>
+    </div>
+  </div>
+  @if($gf['gform_tarik_terakhir'])
+    <div class="small text-secondary mt-1"><i class="bi bi-clock-history"></i> Tarik terakhir: {{ \Illuminate\Support\Carbon::parse($gf['gform_tarik_terakhir'])->translatedFormat('d M Y H:i') }} — {{ $gf['gform_tarik_hasil'] }}</div>
+  @endif
+  <div class="collapse {{ $gf['gform_webapp_url'] ? '' : 'show' }} mt-2" id="sambunganGform">
+    <div class="border rounded p-3 bg-light">
+      <div class="fw-semibold mb-1"><i class="bi bi-link-45deg"></i> Sambungan Google Form (Web App Apps Script)</div>
+      <p class="small text-secondary mb-2">Situs mengambil jawaban Google Form secara aman melalui Web App Apps Script yang dilindungi token. Cocok untuk hosting yang memblokir kiriman otomatis (InfinityFree). Panduan pemasangan: <code>google-apps-script/Kode.gs</code>.</p>
+      <div class="row g-2 align-items-end">
+        <div class="col-lg-6">
+          <label class="form-label small mb-1">Token untuk Apps Script (salin ke <code>FORM_TOKEN</code>)</label>
+          <div class="input-group input-group-sm">
+            <input class="form-control font-monospace" id="gformToken" value="{{ \App\Http\Controllers\Admin\GoogleFormController::token() }}" readonly>
+            <button class="btn btn-outline-secondary" type="button" onclick="const i=document.getElementById('gformToken');i.select();try{navigator.clipboard.writeText(i.value)}catch(e){document.execCommand('copy')}this.innerText='Tersalin ✓'">Salin</button>
+          </div>
+        </div>
+        <form class="col-lg-6" method="POST" action="{{ route('admin.peserta.gform-atur') }}">
+          @csrf
+          <label class="form-label small mb-1">URL Web App (berakhiran <code>/exec</code>)</label>
+          <div class="input-group input-group-sm">
+            <input class="form-control" type="url" name="gform_webapp_url" value="{{ old('gform_webapp_url', $gf['gform_webapp_url']) }}" placeholder="https://script.google.com/macros/s/…/exec" required>
+            <button class="btn btn-primary">Simpan</button>
+          </div>
+        </form>
+      </div>
+      <form method="POST" action="{{ route('admin.peserta.gform-atur') }}" class="mt-2" onsubmit="return confirm('Buat token baru? Token lama di Apps Script tidak berlaku lagi.')">
+        @csrf <input type="hidden" name="token_baru" value="1">
+        <button class="btn btn-link btn-sm p-0 text-danger">Buat token baru</button>
+        <span class="small text-secondary">— hanya bila token bocor.</span>
+      </form>
+    </div>
   </div>
   <div class="form-text">Impor data pendaftar: file <b>Excel (.xlsx)</b> atau <b>CSV</b> dari jawaban Google Form (Spreadsheet → File → Download). Kolom wajib: <b>email</b>, <b>NIM/NPM</b>, dan <b>nama</b>. Kolom lain (prodi, nomor kontak, sekolah pilihan, tautan berkas) ikut tersimpan. Data yang sudah ada (NIM/email sama) diperbarui, bukan diduplikasi.</div>
 </div>

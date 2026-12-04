@@ -10,8 +10,9 @@ class PendaftaranController extends Controller
 {
     public function store(Request $request, PendaftaranService $layanan)
     {
-        $token = (string) config('plp.form_token');
-        if ($token === '' || ! hash_equals($token, (string) $request->header('X-Form-Token'))) {
+        $kiriman = (string) $request->header('X-Form-Token');
+        $sah = array_filter([(string) config('plp.form_token'), (string) (\App\Models\Pengaturan::semua()['gform_token'] ?? '')]);
+        if ($kiriman === '' || ! collect($sah)->contains(fn ($t) => hash_equals($t, $kiriman))) {
             return response()->json(['ok' => false, 'pesan' => 'Token tidak valid.'], 401);
         }
 

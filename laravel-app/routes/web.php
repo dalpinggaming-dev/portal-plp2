@@ -58,6 +58,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/akun-peserta', [Admin\PesertaController::class, 'akun'])->name('peserta.akun');
         Route::post('/peserta/verifikasi-massal', [Admin\PesertaController::class, 'verifikasiMassal'])->name('peserta.verifikasi-massal');
         Route::post('/peserta/impor', [Admin\PesertaController::class, 'impor'])->name('peserta.impor');
+        Route::post('/peserta/tarik-gform', [Admin\GoogleFormController::class, 'tarik'])->name('peserta.tarik-gform');
+        Route::post('/peserta/gform-atur', [Admin\GoogleFormController::class, 'atur'])->name('peserta.gform-atur');
         Route::get('/peserta/{peserta}', [Admin\PesertaController::class, 'show'])->name('peserta.show');
         Route::post('/peserta/{peserta}/verifikasi', [Admin\PesertaController::class, 'verifikasi'])->name('peserta.verifikasi');
         Route::post('/peserta/{peserta}/tolak', [Admin\PesertaController::class, 'tolak'])->name('peserta.tolak');
