@@ -107,7 +107,12 @@ class PesertaController extends Controller
 
     public function verifikasi(Peserta $peserta, AkunPesertaService $akun)
     {
-        $sandi = $akun->aktifkan($peserta);
+        try {
+            $sandi = $akun->aktifkan($peserta);
+        } catch (\Symfony\Component\HttpKernel\Exception\HttpExceptionInterface $e) {
+            return back()->with('warning', 'Verifikasi '.$peserta->nama.' gagal: '.($e->getMessage() ?: 'akun tidak dapat dibuat.')
+                .' Ubah email peserta ini (tombol Simpan perubahan di halaman Detail), lalu verifikasi lagi.');
+        }
 
         return back()->with('akun', ['email' => $peserta->email, 'sandi' => $sandi, 'nama' => $peserta->nama])
             ->with('success', 'Peserta diverifikasi dan akun diaktifkan.');
