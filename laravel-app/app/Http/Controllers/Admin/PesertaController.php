@@ -42,7 +42,10 @@ class PesertaController extends Controller
     /** Nama (huruf kecil, tanpa spasi tepi) yang dipakai lebih dari satu peserta. */
     private static function namaDobel()
     {
-        return Peserta::query()->selectRaw('LOWER(TRIM(nama))')->groupByRaw('LOWER(TRIM(nama))')->havingRaw('COUNT(*) > 1');
+        // Tabel turunan tanpa HAVING agar aman untuk MySQL (only_full_group_by) maupun MariaDB.
+        $hitung = Peserta::query()->selectRaw('LOWER(TRIM(nama)) AS kunci, COUNT(*) AS jumlah')->groupByRaw('LOWER(TRIM(nama))');
+
+        return \Illuminate\Support\Facades\DB::query()->fromSub($hitung, 'd')->where('jumlah', '>', 1)->select('kunci');
     }
 
     public function create()
