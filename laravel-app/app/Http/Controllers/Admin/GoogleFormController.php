@@ -38,6 +38,18 @@ class GoogleFormController extends Controller
             return back()->with('warning', 'Token baru dibuat. Salin token baru ke Apps Script (FORM_TOKEN), lalu buat ulang deployment Web App.');
         }
 
+        if ($request->has('gsheet_sejak')) {
+            $tgl = trim((string) $request->input('gsheet_sejak'));
+            if ($tgl !== '' && ! preg_match('/^\d{4}-\d{2}-\d{2}$/', $tgl)) {
+                return back()->withErrors(['gsheet_sejak' => 'Format tanggal tidak valid.']);
+            }
+            Pengaturan::simpan(['gsheet_sejak' => $tgl !== '' ? $tgl : null]);
+
+            return back()->with('success', $tgl !== ''
+                ? 'Batas tanggal disimpan: hanya jawaban sejak '.\Illuminate\Support\Carbon::parse($tgl)->translatedFormat('d F Y').' yang akan ditarik.'
+                : 'Batas tanggal dihapus: semua jawaban akan ditarik.');
+        }
+
         if ($request->has('gsheet_url')) {
             $url = trim((string) $request->input('gsheet_url'));
             if ($url !== '' && ! self::idSheet($url)) {
@@ -155,6 +167,33 @@ class GoogleFormController extends Controller
             @unlink($tmp);
         }
 
+        $sejak = Pengaturan::semua()['gsheet_sejak'] ?? null;
+        $dilewati = 0;
+        if ($sejak && count($semua) > 1) {
+            $judul = array_map(fn ($x) => trim((string) $x), $semua[0]);
+            $kol = null;
+            foreach ($judul as $j => $t) {
+                if (preg_match('/^(timestamp|stempel waktu|cap waktu|waktu pengisian)$/i', $t)) {
+                    $kol = $j;
+                    break;
+                }
+            }
+            if ($kol === null) {
+                return back()->with('warning', 'Batas tanggal aktif, tetapi kolom Timestamp/Stempel waktu tidak ditemukan di Google Sheets. Kosongkan batas tanggal atau periksa Spreadsheet jawaban.');
+            }
+            $awal = \Illuminate\Support\Carbon::parse($sejak)->startOfDay();
+            $saring = [$semua[0]];
+            foreach (array_slice($semua, 1) as $baris) {
+                $waktu = self::waktu((string) ($baris[$kol] ?? ''));
+                if ($waktu && $waktu->lt($awal)) {
+                    $dilewati++;
+                    continue;
+                }
+                $saring[] = $baris;
+            }
+            $semua = $saring;
+        }
+
         $h = $layanan->imporTabel($semua, 'google_form');
         if ($h['kurang']) {
             return back()->with('warning', 'Kolom wajib tidak ditemukan di Google Sheets: '.str_replace('nim', 'NIM/NPM', implode(', ', $h['kurang']))
@@ -162,10 +201,34 @@ class GoogleFormController extends Controller
         }
 
         $jumlah = max(0, count($semua) - 1);
-        $pesan = "Tarik Google Sheets selesai: $jumlah baris dibaca, {$h['baru']} pendaftar baru, {$h['diperbarui']} diperbarui"
-            .($h['gagal'] ? ', '.count($h['gagal']).' dilewati.' : '.');
+        $pesan = "Tarik Google Sheets selesai: $jumlah baris diproses, {$h['baru']} pendaftar baru, {$h['diperbarui']} diperbarui"
+            .($h['gagal'] ? ', '.count($h['gagal']).' tidak lengkap' : '')
+            .($dilewati ? ", $dilewati jawaban sebelum ".\Illuminate\Support\Carbon::parse($sejak)->format('d-m-Y').' dilewati' : '').'.';
         Pengaturan::simpan(['gform_tarik_terakhir' => now()->toDateTimeString(), 'gform_tarik_hasil' => $pesan]);
 
         return back()->with('success', $pesan)->with('gagal_impor', array_slice($h['gagal'], 0, 30));
+    }
+
+    /** Baca Timestamp Google Sheets (format Indonesia d/m/Y H:i:s, atau Y-m-d). */
+    public static function waktu(string $t): ?\Illuminate\Support\Carbon
+    {
+        $t = trim($t);
+        if ($t === '') {
+            return null;
+        }
+        if (preg_match('#^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})(?:\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?)?#', $t, $m)) {
+            [$a, $b] = [(int) $m[1], (int) $m[2]];
+            [$hari, $bulan] = $b > 12 ? [$b, $a] : [$a, $b]; // bawaan d/m/Y; bila bagian kedua > 12 berarti m/d/Y
+            if (! checkdate($bulan, $hari, (int) $m[3])) {
+                return null;
+            }
+
+            return \Illuminate\Support\Carbon::create((int) $m[3], $bulan, $hari, (int) ($m[4] ?? 0), (int) ($m[5] ?? 0), (int) ($m[6] ?? 0));
+        }
+        try {
+            return \Illuminate\Support\Carbon::parse($t);
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }

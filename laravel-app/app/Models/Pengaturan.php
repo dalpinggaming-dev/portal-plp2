@@ -51,6 +51,7 @@ class Pengaturan extends Model
         'portal_galeri' => '[]',
         'gform_webapp_url' => '',
         'gsheet_url' => '',
+        'gsheet_sejak' => null,
         'gform_token' => '',
         'gform_tarik_terakhir' => null,
         'gform_tarik_hasil' => '',

@@ -45,6 +45,9 @@
       <button class="btn btn-outline-secondary btn-sm text-nowrap" type="button" data-bs-toggle="collapse" data-bs-target="#sambunganGform"><i class="bi bi-gear"></i> Sambungan Google Form</button>
     </div>
   </div>
+  @if($gf['gsheet_url'] && $gf['gsheet_sejak'])
+    <div class="small text-success mt-1"><i class="bi bi-funnel"></i> Hanya menarik jawaban sejak <b>{{ \Illuminate\Support\Carbon::parse($gf['gsheet_sejak'])->translatedFormat('d F Y') }}</b>.</div>
+  @endif
   @if($gf['gform_tarik_terakhir'])
     <div class="small text-secondary mt-1"><i class="bi bi-clock-history"></i> Tarik terakhir: {{ \Illuminate\Support\Carbon::parse($gf['gform_tarik_terakhir'])->translatedFormat('d M Y H:i') }} — {{ $gf['gform_tarik_hasil'] }}</div>
   @endif
@@ -59,6 +62,15 @@
           <button class="btn btn-primary">Simpan</button>
         </div>
         <div class="form-text">Bila diisi, tombol <b>Tarik dari Google Form</b> memakai Google Sheets ini. Kosongkan lalu Simpan untuk kembali memakai Web App (Cara 2).</div>
+      </form>
+      <form method="POST" action="{{ route('admin.peserta.gform-atur') }}" class="row g-2 align-items-end mt-1">
+        @csrf
+        <div class="col-auto">
+          <label class="form-label small mb-1">Tarik jawaban sejak tanggal</label>
+          <input class="form-control form-control-sm" type="date" name="gsheet_sejak" value="{{ old('gsheet_sejak', $gf['gsheet_sejak']) }}">
+        </div>
+        <div class="col-auto"><button class="btn btn-sm btn-primary">Simpan</button></div>
+        <div class="col-12 col-lg"><div class="form-text mt-0">Isi dengan tanggal pembukaan pendaftaran semester berjalan. Jawaban sebelum tanggal ini (semester lalu) tidak ikut ditarik. Kosongkan lalu Simpan untuk menarik semua jawaban.</div></div>
       </form>
       <hr class="my-2">
       <div class="fw-semibold mb-1"><i class="bi bi-link-45deg"></i> Cara 2 — Web App Apps Script (untuk server kampus/berbayar; diblokir di InfinityFree)</div>
